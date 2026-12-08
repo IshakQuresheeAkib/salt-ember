@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsup src/server.ts --format esm --platform node --target node22 --out-dir dist --clean",
+    "build": "tsup src/server.ts src/db/seed.ts src/db/migrate.ts --format esm --platform node --target node22 --out-dir dist --clean",
     "start": "node dist/server.js",
     "type-check": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.0",

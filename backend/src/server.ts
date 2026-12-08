@@ -1,14 +1,19 @@
 import express from "express";
 import helmet from "helmet";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import type { MenuResponseDto } from "../../shared/menu";
 import { checkDbHealth, closeDb } from "./db/client";
+import { loadMenuFromDb } from "./routes/menu";
 
 export interface AppOptions {
   checkHealth?: () => Promise<boolean>;
+  loadMenu?: () => Promise<MenuResponseDto>;
 }
 
 export function createApp(options: AppOptions = {}) {
   const healthCheck = options.checkHealth ?? checkDbHealth;
+  const loadMenu = options.loadMenu ?? loadMenuFromDb;
   const app = express();
 
   app.set("trust proxy", 1);
@@ -21,6 +26,16 @@ export function createApp(options: AppOptions = {}) {
       ok: dbUp,
       db: dbUp ? "up" : "down",
     });
+  });
+
+  app.get("/api/menu", async (_req, res) => {
+    try {
+      const menu = await loadMenu();
+      res.set("Cache-Control", "no-store").status(200).json(menu);
+    } catch (error) {
+      console.error("[api] GET /api/menu failed:", error);
+      res.status(503).json({ error: "MENU_UNAVAILABLE" });
+    }
   });
 
   return app;
@@ -47,7 +62,7 @@ function startServer() {
 
 const isEntrypoint =
   typeof process.argv[1] === "string" &&
-  import.meta.url === pathToFileURL(process.argv[1]).href;
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href;
 
 if (isEntrypoint) {
   startServer();

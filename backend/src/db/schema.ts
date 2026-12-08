@@ -1,2 +1,108 @@
-// Drizzle schema tables are added incrementally in Phases 1-3.
-export {};
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import {
+  DEFAULT_STORE_HOURS,
+  type StoreHoursSchedule,
+  type StoreStatusMode,
+} from "../../../shared/menu";
+
+export const menuCategories = pgTable("menu_categories", {
+  id: text("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  shortName: text("short_name"),
+  description: text("description").notNull().default(""),
+  pageReference: text("page_reference").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const menuItems = pgTable(
+  "menu_items",
+  {
+    id: text("id").primaryKey(),
+    categoryId: text("category_id")
+      .notNull()
+      .references(() => menuCategories.id, { onDelete: "restrict" }),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    description: text("description"),
+    portion: text("portion"),
+    basePriceBdt: integer("base_price_bdt").notNull(),
+    imageUrl: text("image_url"),
+    isPopular: boolean("is_popular").notNull().default(false),
+    isSpicy: boolean("is_spicy").notNull().default(false),
+    isAvailable: boolean("is_available").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("menu_items_category_sort_idx").on(table.categoryId, table.sortOrder),
+    check("menu_items_base_price_non_negative", sql`${table.basePriceBdt} >= 0`),
+  ],
+);
+
+export const menuItemVariants = pgTable(
+  "menu_item_variants",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => menuItems.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    priceBdt: integer("price_bdt").notNull(),
+    isDefault: boolean("is_default").notNull().default(false),
+    isAvailable: boolean("is_available").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => [
+    uniqueIndex("menu_item_variants_item_label_uq").on(table.itemId, table.label),
+    uniqueIndex("menu_item_variants_one_default_uq")
+      .on(table.itemId)
+      .where(sql`${table.isDefault} = true`),
+    check("menu_item_variants_price_non_negative", sql`${table.priceBdt} >= 0`),
+  ],
+);
+
+export const restaurantSettings = pgTable(
+  "restaurant_settings",
+  {
+    id: integer("id").primaryKey().default(1),
+    storeStatusMode: text("store_status_mode")
+      .$type<StoreStatusMode>()
+      .notNull()
+      .default("auto"),
+    closedMessage: text("closed_message"),
+    storeHours: jsonb("store_hours")
+      .$type<StoreHoursSchedule>()
+      .notNull()
+      .default(DEFAULT_STORE_HOURS),
+    sccDeliveryFeeBdt: integer("scc_delivery_fee_bdt").notNull().default(60),
+    freeDeliveryMinBdt: integer("free_delivery_min_bdt"),
+    minOrderBdt: integer("min_order_bdt").notNull().default(0),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("restaurant_settings_singleton_id", sql`${table.id} = 1`),
+    check(
+      "restaurant_settings_status_mode_check",
+      sql`${table.storeStatusMode} IN ('auto', 'force_open', 'force_closed')`,
+    ),
+    check(
+      "restaurant_settings_fees_non_negative",
+      sql`${table.sccDeliveryFeeBdt} >= 0 AND (${table.freeDeliveryMinBdt} IS NULL OR ${table.freeDeliveryMinBdt} >= 0) AND ${table.minOrderBdt} >= 0`,
+    ),
+  ],
+);
