@@ -32,6 +32,27 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/admin/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
+    ];
+  },
+  async rewrites() {
+    if (process.env.NODE_ENV === "production") return [];
+    const apiOrigin = (
+      process.env.INTERNAL_API_ORIGIN || "http://127.0.0.1:4000"
+    ).replace(/\/+$/, "");
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${apiOrigin}/api/:path*`,
+      },
     ];
   },
 };

@@ -4,11 +4,16 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { MenuResponseDto } from "../../shared/menu";
 import { checkDbHealth, closeDb } from "./db/client";
+import type { AdminAuthStore } from "./middleware/auth-admin";
+import { createAdminAuthRouter } from "./routes/admin-auth";
 import { loadMenuFromDb } from "./routes/menu";
 
 export interface AppOptions {
   checkHealth?: () => Promise<boolean>;
   loadMenu?: () => Promise<MenuResponseDto>;
+  adminAuthStore?: AdminAuthStore;
+  allowedOrigins?: string[];
+  now?: () => Date;
 }
 
 export function createApp(options: AppOptions = {}) {
@@ -37,6 +42,13 @@ export function createApp(options: AppOptions = {}) {
       res.status(503).json({ error: "MENU_UNAVAILABLE" });
     }
   });
+
+  const adminAuth = createAdminAuthRouter({
+    store: options.adminAuthStore,
+    allowedOrigins: options.allowedOrigins,
+    now: options.now,
+  });
+  app.use("/api/admin", adminAuth.router);
 
   return app;
 }

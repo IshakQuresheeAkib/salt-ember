@@ -8,18 +8,19 @@ const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
 export function MetaPixel() {
   const pathname = usePathname();
+  const isAdminRoute = pathname?.startsWith("/admin") ?? false;
   const isFirstRender = useRef(true);
 
   useEffect(() => {
-    if (!PIXEL_ID) return;
+    if (!PIXEL_ID || isAdminRoute) return;
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
     window.fbq?.("track", "PageView");
-  }, [pathname]);
+  }, [pathname, isAdminRoute]);
 
-  if (!PIXEL_ID) return null;
+  if (!PIXEL_ID || isAdminRoute) return null;
 
   return (
     <>
