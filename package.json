@@ -4,11 +4,16 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:api": "npm --prefix backend run dev",
     "build": "next build",
+    "build:api": "npm --prefix backend run build",
     "start": "next start",
     "lint": "eslint .",
     "test": "node --conditions=react-server --test tests/*.test.mjs",
     "type-check": "tsc --noEmit",
+    "type-check:api": "npm --prefix backend run type-check",
+    "db:generate": "npm --prefix backend run db:generate",
+    "db:migrate": "npm --prefix backend run db:migrate",
     "verify:meta": "node scripts/verify-meta-capi.mjs"
   },
   "dependencies": {
