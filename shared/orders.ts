@@ -48,6 +48,7 @@ export interface CreateOrderInput {
   deliveryNotes?: string | null;
   items: CreateOrderItemInput[];
   expectedSubtotalBdt?: number;
+  expectedDeliveryFeeBdt?: number;
   turnstileToken?: string;
   fbp?: string;
   fbc?: string;
@@ -71,6 +72,7 @@ export interface NormalizedCreateOrderInput {
   deliveryNotes: string | null;
   items: NormalizedOrderItemInput[];
   expectedSubtotalBdt: number | null;
+  expectedDeliveryFeeBdt: number | null;
   turnstileToken: string | null;
   fbp: string | null;
   fbc: string | null;
@@ -116,6 +118,102 @@ export interface PublicOrderDto {
   updatedAt: string;
   items: OrderItemDto[];
   events: OrderStatusEventDto[];
+}
+
+export interface AdminOrderDto extends PublicOrderDto {
+  id: string;
+  customerId: string;
+  customerPhoneE164: string;
+  purchaseSentAt: string | null;
+  alertedAt: string | null;
+  alertError: string | null;
+}
+
+export type AdminOrderStatusFilter = OrderStatus | "active" | "all";
+export type AdminOrderDateFilter = "today" | "7d" | "30d" | "all";
+export type AnalyticsRange = "7d" | "30d" | "all";
+
+export interface PendingOrderBrief {
+  id: string;
+  orderCode: string;
+  customerName: string;
+  totalBdt: number;
+}
+
+export interface AdminOrdersListResponse {
+  orders: AdminOrderDto[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+  counts: {
+    pending: number;
+    active: number;
+    unalerted: number;
+  };
+  recentPending: PendingOrderBrief[];
+  serverTime: string;
+}
+
+export interface DishAnalyticsRow {
+  dishName: string;
+  menuItemId: string | null;
+  quantity: number;
+  orderCount: number;
+  revenueBdt: number;
+}
+
+export interface AdminAnalyticsDto {
+  range: AnalyticsRange;
+  generatedAt: string;
+  summary: {
+    totalOrders: number;
+    pendingOrders: number;
+    acceptedOrders: number;
+    riderOnTheWayOrders: number;
+    deliveredOrders: number;
+    cancelledOrders: number;
+    collectedRevenueBdt: number;
+    pendingCodRevenueBdt: number;
+    deliveredRevenueBdt: number;
+    averageOrderValueBdt: number;
+  };
+  topOrderedDishes: DishAnalyticsRow[];
+  topDeliveredDishes: DishAnalyticsRow[];
+}
+
+export const ORDER_STATUSES: readonly OrderStatus[] = [
+  "pending",
+  "accepted",
+  "rider_on_the_way",
+  "delivered",
+  "cancelled",
+];
+
+export const META_PURCHASE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function isValidOrderStatus(value: unknown): value is OrderStatus {
+  return typeof value === "string" && (ORDER_STATUSES as readonly string[]).includes(value);
+}
+
+export function isValidAnalyticsRange(value: unknown): value is AnalyticsRange {
+  return value === "7d" || value === "30d" || value === "all";
+}
+
+export function isValidUuid(value: unknown): value is string {
+  return typeof value === "string" && UUID_REGEX.test(value);
+}
+
+export function isPurchaseEligible(
+  orderCreatedAt: Date,
+  purchaseSentAt: Date | null,
+  now: Date,
+): boolean {
+  if (purchaseSentAt !== null) return false;
+  const ageMs = now.getTime() - orderCreatedAt.getTime();
+  return ageMs >= 0 && ageMs < META_PURCHASE_MAX_AGE_MS;
 }
 
 export interface SavedOrderRef {
@@ -318,6 +416,18 @@ export function validateCreateOrderInput(
     expectedSubtotalBdt = body.expectedSubtotalBdt;
   }
 
+  let expectedDeliveryFeeBdt: number | null = null;
+  if (body.expectedDeliveryFeeBdt !== undefined && body.expectedDeliveryFeeBdt !== null) {
+    if (
+      typeof body.expectedDeliveryFeeBdt !== "number" ||
+      !Number.isInteger(body.expectedDeliveryFeeBdt) ||
+      body.expectedDeliveryFeeBdt < 0
+    ) {
+      return { ok: false, message: "Invalid expected delivery fee" };
+    }
+    expectedDeliveryFeeBdt = body.expectedDeliveryFeeBdt;
+  }
+
   const turnstileToken =
     typeof body.turnstileToken === "string" && body.turnstileToken.trim()
       ? body.turnstileToken.trim().slice(0, 2048)
@@ -345,6 +455,7 @@ export function validateCreateOrderInput(
       deliveryNotes: deliveryNotesRaw || null,
       items: [...mergedItems.values()],
       expectedSubtotalBdt,
+      expectedDeliveryFeeBdt,
       turnstileToken,
       fbp,
       fbc,

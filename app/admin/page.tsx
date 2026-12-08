@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -161,14 +162,28 @@ export default function AdminHomePage() {
           </h1>
           <p className="text-sm text-muted-foreground">{admin.email}</p>
         </div>
-        <button
-          type="button"
-          disabled={signingOut}
-          onClick={handleLogout}
-          className="cursor-pointer rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface disabled:opacity-60"
-        >
-          {signingOut ? "Signing out..." : "Sign Out"}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/admin/orders"
+            className="rounded-lg bg-primary px-3.5 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            Live Orders
+          </Link>
+          <Link
+            href="/admin/analytics"
+            className="rounded-lg border border-border/60 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface"
+          >
+            Analytics
+          </Link>
+          <button
+            type="button"
+            disabled={signingOut}
+            onClick={handleLogout}
+            className="cursor-pointer rounded-lg border border-border px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface disabled:opacity-60"
+          >
+            {signingOut ? "Signing out..." : "Sign Out"}
+          </button>
+        </div>
       </header>
 
       {logoutError && (

@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  bigserial,
   boolean,
   check,
   index,
@@ -17,6 +18,7 @@ import {
   type StoreHoursSchedule,
   type StoreStatusMode,
 } from "../../../shared/menu";
+import type { OrderActorType, OrderStatus } from "../../../shared/orders";
 
 export const menuCategories = pgTable("menu_categories", {
   id: text("id").primaryKey(),
@@ -140,4 +142,111 @@ export const adminSessions = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("admin_sessions_admin_id_idx").on(table.adminId)],
+);
+
+export const customers = pgTable("customers", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  phoneE164: text("phone_e164").notNull().unique(),
+  name: text("name").notNull(),
+  lastAddress: text("last_address"),
+  lastIsScc: boolean("last_is_scc"),
+  lastSccWard: smallint("last_scc_ward"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderCode: text("order_code").notNull().unique(),
+    customerId: uuid("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "restrict" }),
+    idempotencyKey: uuid("idempotency_key").notNull(),
+    requestHash: text("request_hash").notNull(),
+    customerName: text("customer_name").notNull(),
+    customerPhoneE164: text("customer_phone_e164").notNull(),
+    isSylhetCityCorp: boolean("is_sylhet_city_corp").notNull(),
+    sccWardNumber: smallint("scc_ward_number"),
+    deliveryAddress: text("delivery_address").notNull(),
+    deliveryNotes: text("delivery_notes"),
+    status: text("status").$type<OrderStatus>().notNull().default("pending"),
+    cancelReason: text("cancel_reason"),
+    subtotalBdt: integer("subtotal_bdt").notNull(),
+    deliveryFeeBdt: integer("delivery_fee_bdt").notNull(),
+    totalBdt: integer("total_bdt").notNull(),
+    deliveryFeePendingCall: boolean("delivery_fee_pending_call").notNull().default(false),
+    paymentMethod: text("payment_method").notNull().default("cod"),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    pendingExpiresAt: timestamp("pending_expires_at", { withTimezone: true }).notNull(),
+    fbp: text("fbp"),
+    fbc: text("fbc"),
+    clientIp: text("client_ip"),
+    userAgent: text("user_agent"),
+    purchaseSentAt: timestamp("purchase_sent_at", { withTimezone: true }),
+    alertedAt: timestamp("alerted_at", { withTimezone: true }),
+    alertError: text("alert_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("orders_customer_idempotency_uq").on(table.customerId, table.idempotencyKey),
+    index("orders_customer_status_idx").on(table.customerId, table.status, table.pendingExpiresAt),
+    index("orders_status_created_idx").on(table.status, table.createdAt),
+    check(
+      "orders_scc_ward_check",
+      sql`(${table.isSylhetCityCorp} = false AND ${table.sccWardNumber} IS NULL) OR (${table.isSylhetCityCorp} = true AND ${table.sccWardNumber} BETWEEN 1 AND 42)`,
+    ),
+    check(
+      "orders_totals_check",
+      sql`${table.subtotalBdt} >= 0 AND ${table.deliveryFeeBdt} >= 0 AND ${table.totalBdt} = ${table.subtotalBdt} + ${table.deliveryFeeBdt}`,
+    ),
+    check(
+      "orders_status_check",
+      sql`${table.status} IN ('pending', 'accepted', 'rider_on_the_way', 'delivered', 'cancelled')`,
+    ),
+  ],
+);
+
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    menuItemId: text("menu_item_id").references(() => menuItems.id, {
+      onDelete: "set null",
+    }),
+    dishNameSnapshot: text("dish_name_snapshot").notNull(),
+    variantLabelSnapshot: text("variant_label_snapshot"),
+    unitPriceBdt: integer("unit_price_bdt").notNull(),
+    quantity: smallint("quantity").notNull(),
+    lineTotalBdt: integer("line_total_bdt").notNull(),
+  },
+  (table) => [
+    index("order_items_order_id_idx").on(table.orderId),
+    check(
+      "order_items_amounts_check",
+      sql`${table.quantity} > 0 AND ${table.unitPriceBdt} >= 0 AND ${table.lineTotalBdt} = ${table.unitPriceBdt} * ${table.quantity}`,
+    ),
+  ],
+);
+
+export const orderStatusEvents = pgTable(
+  "order_status_events",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    actorType: text("actor_type").$type<OrderActorType>().notNull(),
+    actorId: uuid("actor_id"),
+    fromStatus: text("from_status").$type<OrderStatus>(),
+    toStatus: text("to_status").$type<OrderStatus>().notNull(),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("order_status_events_order_id_idx").on(table.orderId, table.id)],
 );

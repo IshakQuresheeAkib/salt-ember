@@ -41,6 +41,15 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/order/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
     ];
   },
   async rewrites() {

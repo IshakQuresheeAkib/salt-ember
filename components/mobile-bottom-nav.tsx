@@ -1,8 +1,7 @@
 "use client";
 
-import {
-  BottomNavBar,
-} from "@/components/ui/bottom-nav-bar";
+import { MyOrdersNavButton } from "@/components/ordering/my-orders-nav-button";
+import { BottomNavBar } from "@/components/ui/bottom-nav-bar";
 import { defaultNavItems } from "@/lib/constants/default-nav-items";
 
 export function MobileBottomNav() {
@@ -11,6 +10,7 @@ export function MobileBottomNav() {
       items={defaultNavItems}
       stickyBottom
       className="desktop:hidden"
+      trailing={<MyOrdersNavButton compact />}
     />
   );
 }

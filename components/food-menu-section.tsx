@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BookOpen, Utensils } from "lucide-react";
-import type { FoodCategory, FoodItem } from "@/lib/constants/food-menu-data";
+import type { FoodCategory } from "@/lib/constants/food-menu-data";
 import { CategoryTabs, type CategoryTabItem } from "@/components/ui/category-tabs";
 import { FoodMenuCard } from "@/components/food-menu-card";
+import type { FoodMenuCardDish } from "@/components/food-menu-card";
 import TextBlockAnimation from "@/components/ui/text-block-animation";
 import {
   contentShellClassName,
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 export interface FoodMenuSectionProps {
   categories?: FoodCategory[];
-  dishes?: FoodItem[];
+  dishes?: FoodMenuCardDish[];
 }
 
 export function FoodMenuSection({

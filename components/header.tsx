@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { MyOrdersNavButton } from "@/components/ordering/my-orders-nav-button";
 import { AnimatedUnderlineLink } from "@/components/ui/draw-random-underline";
 import { defaultNavItems } from "@/lib/constants/default-nav-items";
 import { contentShellClassName } from "@/lib/tailwind";
@@ -50,6 +51,7 @@ export function Header() {
           );
         })}
       </nav>
+      <MyOrdersNavButton />
     </header>
   );
 }

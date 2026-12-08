@@ -3,15 +3,32 @@ import helmet from "helmet";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { MenuResponseDto } from "../../shared/menu";
+import type { AdminOrderDto, PublicOrderDto } from "../../shared/orders";
 import { checkDbHealth, closeDb } from "./db/client";
 import type { AdminAuthStore } from "./middleware/auth-admin";
 import { createAdminAuthRouter } from "./routes/admin-auth";
+import { createAdminOrdersRouter, type AdminOrderStore } from "./routes/admin-orders";
 import { loadMenuFromDb } from "./routes/menu";
+import { createOrdersRouter, type OrderStore } from "./routes/orders";
+import type { AlertOutcome, MetaEventContext } from "./services/notifications";
 
 export interface AppOptions {
   checkHealth?: () => Promise<boolean>;
   loadMenu?: () => Promise<MenuResponseDto>;
   adminAuthStore?: AdminAuthStore;
+  adminOrderStore?: AdminOrderStore;
+  orderStore?: OrderStore;
+  verifyTurnstile?: (token: string | null, ip: string | undefined) => Promise<boolean>;
+  sendTelegramAlert?: (order: PublicOrderDto) => Promise<AlertOutcome>;
+  sendMetaOrderPlaced?: (
+    order: PublicOrderDto,
+    ctx: MetaEventContext,
+  ) => Promise<void>;
+  sendMetaPurchase?: (
+    order: AdminOrderDto,
+    ctx: MetaEventContext,
+  ) => Promise<void>;
+  onSideEffectsPromise?: (promise: Promise<void>) => void;
   allowedOrigins?: string[];
   now?: () => Date;
 }
@@ -21,7 +38,8 @@ export function createApp(options: AppOptions = {}) {
   const loadMenu = options.loadMenu ?? loadMenuFromDb;
   const app = express();
 
-  app.set("trust proxy", 1);
+  const rawTrustProxy = Number(process.env.TRUST_PROXY_HOPS ?? 1);
+  app.set("trust proxy", Number.isInteger(rawTrustProxy) && rawTrustProxy >= 0 ? rawTrustProxy : 1);
   app.use(helmet());
   app.use(express.json({ limit: "256kb" }));
 
@@ -43,12 +61,36 @@ export function createApp(options: AppOptions = {}) {
     }
   });
 
+  app.use(
+    "/api/orders",
+    createOrdersRouter({
+      store: options.orderStore,
+      allowedOrigins: options.allowedOrigins,
+      now: options.now,
+      verifyTurnstile: options.verifyTurnstile,
+      sendTelegramAlert: options.sendTelegramAlert,
+      sendMetaOrderPlaced: options.sendMetaOrderPlaced,
+      onSideEffectsPromise: options.onSideEffectsPromise,
+    }),
+  );
+
   const adminAuth = createAdminAuthRouter({
     store: options.adminAuthStore,
     allowedOrigins: options.allowedOrigins,
     now: options.now,
   });
   app.use("/api/admin", adminAuth.router);
+  app.use(
+    "/api/admin",
+    createAdminOrdersRouter({
+      requireAdmin: adminAuth.requireAdmin,
+      csrfGuard: adminAuth.csrfGuard,
+      store: options.adminOrderStore,
+      sendMetaPurchase: options.sendMetaPurchase,
+      onSideEffectsPromise: options.onSideEffectsPromise,
+      now: options.now,
+    }),
+  );
 
   return app;
 }

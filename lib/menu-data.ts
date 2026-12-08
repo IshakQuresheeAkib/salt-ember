@@ -6,8 +6,15 @@ import {
   formatMenuItemPrice,
   isStoreOpenNow,
   type MenuResponseDto,
+  type MenuVariantDto,
 } from "../shared/menu.ts";
 import type { FoodCategory, FoodItem } from "./constants/food-menu-data";
+
+export interface OrderableDish extends FoodItem {
+  basePriceBdt: number;
+  isAvailable: boolean;
+  variants: MenuVariantDto[];
+}
 
 export const MENU_CACHE_TAG = "menu";
 
@@ -122,6 +129,23 @@ export function toFoodCategoriesAndDishes(menu: MenuResponseDto): {
     }));
 
   return { categories, dishes };
+}
+
+export function toOrderableDishes(menu: MenuResponseDto): OrderableDish[] {
+  return menu.items.map((item) => ({
+    id: item.id,
+    name: item.name,
+    category: item.categoryId,
+    price: formatMenuItemPrice(item),
+    basePriceBdt: item.basePriceBdt,
+    isAvailable: item.isAvailable,
+    variants: item.variants,
+    ...(item.description ? { description: item.description } : {}),
+    ...(item.portion ? { portion: item.portion } : {}),
+    ...(item.isPopular ? { isPopular: true } : {}),
+    ...(item.isSpicy ? { isSpicy: true } : {}),
+    ...(item.imageUrl ? { image: item.imageUrl } : {}),
+  }));
 }
 
 export interface GetCachedMenuOptions {

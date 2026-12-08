@@ -5,4 +5,4 @@ export {
   normalizeAndHashString,
   sendMetaServerEvent,
   type SendMetaServerEventOptions,
-} from "../shared/meta-capi-core";
+} from "../shared/meta-capi-core.ts";

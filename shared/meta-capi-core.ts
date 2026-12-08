@@ -121,7 +121,9 @@ export async function sendMetaServerEvent(opts: SendMetaServerEventOptions): Pro
       },
     );
 
-    const result = await res.json().catch(() => null);
+    const result = (await res.json().catch(() => null)) as {
+      events_received?: number;
+    } | null;
     if (!res.ok || (result && result.events_received === 0)) {
       console.error("[Meta CAPI Error Response]", result || res.statusText);
     }

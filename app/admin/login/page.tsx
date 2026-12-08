@@ -32,7 +32,7 @@ export default function AdminLoginPage() {
       });
 
       if (res.ok) {
-        router.replace("/admin");
+        router.replace("/admin/orders");
         router.refresh();
         return;
       }

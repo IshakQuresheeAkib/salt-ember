@@ -15,6 +15,13 @@
       "when": 1796754941876,
       "tag": "0001_reflective_living_lightning",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796756661206,
+      "tag": "0002_smart_moonstone",
+      "breakpoints": true
     }
   ]
 }
