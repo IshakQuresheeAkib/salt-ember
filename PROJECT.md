@@ -4,25 +4,24 @@
 
 ## 1. Product
 
-Salt & Ember is a single-page restaurant website built for a dining venue in Sylhet, Bangladesh. The application operates on one public route: `/`.
+Salt & Ember is a Cash-on-Delivery (COD) restaurant ordering platform and showcase built for a dining venue in Sylhet, Bangladesh. It pairs a Next.js 16 storefront and admin console with an Express.js + PostgreSQL 16 + Drizzle ORM backend.
 
-### Delivered page capabilities
+### Delivered capabilities
 
-- Header navigation and mobile bottom navigation linking to the four primary sections: `#top`, `#menu`, `#testimonials`, and `#contact`.
-- Desktop navigation bar, external Google Maps hero link, and fixed mobile bottom navigation bar.
+- Header navigation and mobile bottom navigation linking to `#top`, `#menu`, `#testimonials`, and `#contact`, plus a live **My Orders** cart/status badge.
 - Hero presentation with a selectable six-item food orbit and automated rotation.
-- Interactive food menu section (`#dishes`) featuring 14 category tabs, glassmorphic dish cards, badges for popular and spicy items, prices in Bangladesh Taka, and direct WhatsApp ordering actions.
+- Database-backed interactive food menu section (`#dishes`) featuring 14 category tabs, 136 dishes, 9 dual-priced variant sets, badges for popular/spicy/sold-out states, inline variant pills, and a 90%-width **Add to Dish** CTA with quantity stepper.
+- Lazy-loaded **My Orders** drawer/modal (cart, COD checkout with Cloudflare Turnstile, Sylhet City Corporation Wards 1–42 & Outside-SCC support, Bengali-digit Bangladesh phone parsing, saved order tracking) and shareable `/order/[code]` status page.
+- Admin dashboard (`/admin/login`, `/admin/orders`, `/admin/analytics`, `/admin/menu`, `/admin/settings`) secured by `HttpOnly` `crypto.scrypt` session cookies, Origin CSRF checks, 15–20s order polling with sound-unlock alerts, Telegram failover alerts, COD payment tracking, revenue/dish analytics, full Menu CMS with Cloudinary signed uploads, and instant Next.js cache revalidation (`/internal/revalidate`).
 - Client-side carousel displaying 28 scanned menu pages served from Cloudinary.
 - Testimonial presentation with animated vertical columns or a static grid when reduced motion is preferred.
-- Dual-layer conversion tracking combining client Meta Pixel and server Meta Conversions API (CAPI).
-- Structured SEO data implementing Schema.org Restaurant, WebSite, and Menu specifications.
+- Dual-layer conversion tracking combining client Meta Pixel and server Meta Conversions API (CAPI), firing `OrderPlaced` on checkout and `Purchase` strictly once when an admin accepts an order.
+- Structured SEO data implementing Schema.org `Restaurant`, `WebSite`, and live database-backed `Menu` specifications.
 - Contact footer with phone, WhatsApp, Google Maps, Facebook, and Instagram links.
 
 ### System boundaries
 
-The repository contains no database, user authentication, content management system, ordering database, in-app payment gateway, or administration dashboard.
-
-Dish orders link to WhatsApp chats with pre-filled order messages.
+The MVP launches with Guest Checkout + Cloudflare Turnstile + `localStorage` saved order tracking; Bangladesh SMS OTP customer login is intentionally deferred to Post-MVP once sender-ID approval completes. Payments are Cash on Delivery (`cod`) only. All operations run on a single Singapore VPS via Docker Compose + Caddy (`deploy/LAUNCH_RUNBOOK.md`).
 
 ### Content approval boundary
 

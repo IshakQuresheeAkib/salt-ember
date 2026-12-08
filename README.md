@@ -1,50 +1,53 @@
 # Salt & Ember
 
-Salt & Ember is a frontend-only Next.js restaurant landing page for a Sylhet, Bangladesh concept. It presents a dark editorial "Ember Seam" direction using the Silver Mist, Flameburst Orange, and Midnight Shadow palette.
+Salt & Ember is a full-stack Cash-on-Delivery (COD) restaurant ordering platform and showcase for a dining venue in Sylhet, Bangladesh. It pairs a Next.js 16 frontend ("Ember Seam" dark visual system using Silver Mist, Flameburst Orange, and Midnight Shadow) with an Express.js + PostgreSQL 16 + Drizzle ORM backend deployed via Docker Compose and Caddy.
 
 ## Current experience
 
-The single public route (`/`) contains:
-
-- an anchor-linked header with desktop navigation and a fixed mobile bottom navigation bar;
-- a hero with an accessible, rotating food selector, a visible pause/resume control, and reduced-motion support;
-- an interactive food menu catalog (`#dishes`) featuring 136 dishes across 14 categories with responsive cards and direct WhatsApp ordering;
-- a client-side carousel (`#menu`) displaying 28 scanned heritage menu pages;
-- a testimonial section that uses animated columns when motion is allowed and a static nine-card grid when reduced motion is requested;
-- a contact footer with the approved location, telephone/WhatsApp, and social links.
-
-The dishes and pricing represent the culinary catalog. The testimonial section contains owner-approved public Google reviews and Facebook recommendations. The location, telephone/WhatsApp number, and Facebook/Instagram destinations are restaurant-approved. Direct ordering dispatches to WhatsApp chats with pre-filled dish details and triggers dual-layer Meta Pixel & Conversions API (CAPI) events.
+- **Public Storefront (`/`):** anchor-linked header and fixed mobile bottom nav with live **My Orders** cart badge, accessible rotating hero food selector, database-backed 14-category / 136-dish food menu (`#dishes`) with inline variant pills (`10"`/`12"`, `1:1`/`1:3`, `Single`/`Double`), quantity stepper, Sold-Out states, lazy-loaded **My Orders** cart & checkout drawer (Turnstile, Sylhet City Corp Wards 1–42 & Outside-SCC support, Bengali-digit BD phone parsing), 28-page scanned menu viewer (`#menu`), testimonials, and contact footer with WhatsApp/Maps links.
+- **Order Tracking (`/order/[code]`):** shareable order status timeline verified by customer phone number with self-cancel support while `pending`.
+- **Admin Console (`/admin/*`):** `HttpOnly` session auth (`crypto.scrypt`), 15–20s polling order queue with sound-unlock alerts & toasts, status workflow (`pending` → `accepted` → `rider_on_the_way` → `delivered` / `cancelled`) + independent COD `Payment Received` tracking, revenue & top-dish analytics (`/admin/analytics`), full Category/Dish/Variant CMS with Cloudinary signed uploads & instant cache revalidation (`/admin/menu`), and store status/hours/delivery settings with Telegram test ping (`/admin/settings`).
 
 ## Stack
 
-- Next.js 16 with the App Router and React 19
-- TypeScript with strict checking
-- Tailwind CSS v4 and the project CSS token layer
-- GSAP with `@gsap/react` for text and hero movement
-- Framer Motion for testimonial movement, bottom nav, and reduced-motion configuration
+- **Frontend:** Next.js 16 (App Router, `output: "standalone"`), React 19, TypeScript 5.9, Tailwind CSS v4, GSAP, Framer Motion
+- **Backend:** Express 5, TypeScript (`tsup`), Drizzle ORM, PostgreSQL 16
+- **Integrations:** Cloudflare Turnstile, Telegram Bot failover alerts, Meta Pixel & Conversions API (`OrderPlaced` + single `Purchase` on `accepted`), Cloudinary signed uploads
+- **Deployment:** Single Singapore VPS with Docker Compose, Caddy (automatic HTTPS + zstd/gzip), and automated `pg_dump` backups with Cloudflare R2/S3 off-site sync (`deploy/LAUNCH_RUNBOOK.md`)
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev
+npm --prefix backend install
+docker compose -f docker-compose.dev.yml up -d
+npm run db:migrate
+npm run db:seed
+npm run dev:api   # Express API on :4000
+npm run dev       # Next.js on :3000
 ```
 
-Open the URL printed by Next.js. The runtime fetches remote menu images from Cloudinary; its domain (`res.cloudinary.com`) is allowed in `next.config.ts`.
+Create an admin account for `/admin/login`:
 
-## Verification
+```bash
+npm run admin:create -- --email owner@saltandember.com --name "Owner"
+```
+
+## Verification & Launch Gate
 
 ```bash
 npm run lint
 npm run type-check
-npm run build
+npm run type-check:api
 npm test
+npm run build
+npm run build:api
+npm run check:launch
 ```
-
-The repository contains focused Node test files under `tests/`. Browser-backed tests require a running local server and a matching `HERO_BASE_URL` or `TESTIMONIAL_BASE_URL` when the default port is not in use.
 
 ## Documentation
 
-- `PROJECT.md` is the single implementation and contribution source of truth.
+- `PROJECT.md` is the canonical implementation reference.
+- `deploy/LAUNCH_RUNBOOK.md` contains the Singapore VPS provisioning, backup restore drill, UptimeRobot, and HTTPS cutover checklist.
 
-Before publishing, ensure all temporary placeholder dish images are replaced with licensed commercial assets per the launch gate in `PROJECT.md`.
+Before public production launch, ensure all temporary `pngimg.com` placeholder dish images are replaced with licensed commercial Cloudinary assets (`npm run check:launch -- --strict`).

@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import type { CloudinaryUploadSignatureDto } from "../../../shared/menu.ts";
 import { sendMetaServerEvent } from "../../../shared/meta-capi-core.ts";
 import type { PublicOrderDto } from "../../../shared/orders.ts";
 
@@ -118,8 +120,16 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export async function sendTelegramOrderAlert(
-  order: TelegramOrderSummary,
+export function isTelegramConfigured(
+  options: Pick<TelegramAlertOptions, "botToken" | "chatId"> = {},
+): boolean {
+  const botToken = (options.botToken ?? process.env.TELEGRAM_BOT_TOKEN ?? "").trim();
+  const chatId = (options.chatId ?? process.env.TELEGRAM_CHAT_ID ?? "").trim();
+  return Boolean(botToken && chatId);
+}
+
+async function sendTelegramText(
+  text: string,
   options: TelegramAlertOptions = {},
 ): Promise<AlertOutcome> {
   const botToken = (options.botToken ?? process.env.TELEGRAM_BOT_TOKEN ?? "").trim();
@@ -132,7 +142,6 @@ export async function sendTelegramOrderAlert(
   const timeoutMs = options.timeoutMs ?? 5000;
   const maxRetries = options.maxRetries ?? 2;
   const retryDelayMs = options.retryDelayMs ?? 400;
-  const text = formatTelegramMessage(order);
   let lastError = "UNKNOWN_ERROR";
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -142,7 +151,7 @@ export async function sendTelegramOrderAlert(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chat_id: chatId,
-          text,
+          text: text.slice(0, 4096),
           disable_web_page_preview: true,
         }),
         signal: AbortSignal.timeout(timeoutMs),
@@ -164,6 +173,135 @@ export async function sendTelegramOrderAlert(
   }
 
   return { ok: false, error: lastError.slice(0, 240) };
+}
+
+export async function sendTelegramOrderAlert(
+  order: TelegramOrderSummary,
+  options: TelegramAlertOptions = {},
+): Promise<AlertOutcome> {
+  return sendTelegramText(formatTelegramMessage(order), options);
+}
+
+export async function sendTelegramTestMessage(
+  options: TelegramAlertOptions & { adminName?: string; now?: Date } = {},
+): Promise<AlertOutcome> {
+  const at = options.now ?? new Date();
+  const dhakaTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka",
+    dateStyle: "medium",
+    timeStyle: "medium",
+    hour12: true,
+  }).format(at);
+  const by = options.adminName ? `Triggered by ${options.adminName}` : "Triggered from Admin Settings";
+  const text = `✅ Salt & Ember Telegram Test\n${by}\nTime: ${dhakaTime} (Bangladesh time)`;
+  return sendTelegramText(text, { ...options, maxRetries: options.maxRetries ?? 1 });
+}
+
+export interface RevalidateMenuOptions {
+  webOrigin?: string;
+  secret?: string;
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}
+
+export async function triggerMenuRevalidation(
+  options: RevalidateMenuOptions = {},
+): Promise<AlertOutcome> {
+  const webOrigin = (
+    options.webOrigin ??
+    process.env.INTERNAL_WEB_ORIGIN ??
+    "http://127.0.0.1:3000"
+  ).trim();
+  const secret = (options.secret ?? process.env.REVALIDATE_SECRET ?? "").trim();
+
+  if (!webOrigin || !secret) {
+    return { ok: false, error: "REVALIDATE_NOT_CONFIGURED" };
+  }
+
+  const fetchImpl = options.fetchImpl ?? fetch;
+  const timeoutMs = options.timeoutMs ?? 2500;
+  try {
+    const res = await fetchImpl(`${webOrigin.replace(/\/+$/, "")}/internal/revalidate`, {
+      method: "POST",
+      headers: { "x-revalidate-secret": secret },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) {
+      return { ok: false, error: `HTTP ${res.status}` };
+    }
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      error: (err instanceof Error ? err.message : String(err)).slice(0, 240),
+    };
+  }
+}
+
+export function signCloudinaryParams(
+  params: Record<string, string | number | undefined>,
+  apiSecret: string,
+): string {
+  const serialized = Object.entries(params)
+    .filter(([, value]) => value !== undefined && String(value).length > 0)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, value]) => `${key}=${value}`)
+    .join("&");
+  return createHash("sha1")
+    .update(`${serialized}${apiSecret}`)
+    .digest("hex");
+}
+
+export interface CloudinarySignOptions {
+  cloudName?: string;
+  apiKey?: string;
+  apiSecret?: string;
+  folder?: string;
+  now?: Date;
+}
+
+export function createCloudinaryUploadSignature(
+  options: CloudinarySignOptions = {},
+): { ok: true; value: CloudinaryUploadSignatureDto } | { ok: false; error: string } {
+  const cloudName = (
+    options.cloudName ??
+    process.env.CLOUDINARY_CLOUD_NAME ??
+    process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ??
+    ""
+  ).trim();
+  const apiKey = (options.apiKey ?? process.env.CLOUDINARY_API_KEY ?? "").trim();
+  const apiSecret = (options.apiSecret ?? process.env.CLOUDINARY_API_SECRET ?? "").trim();
+
+  if (!cloudName || !apiKey || !apiSecret) {
+    return { ok: false, error: "CLOUDINARY_NOT_CONFIGURED" };
+  }
+
+  const rawFolder = (
+    options.folder ??
+    process.env.CLOUDINARY_UPLOAD_FOLDER ??
+    "salt-ember"
+  )
+    .trim()
+    .replace(/^\/+|\/+$/g, "");
+  const safeFolder =
+    rawFolder && !rawFolder.includes("..") && /^[a-zA-Z0-9/_-]+$/.test(rawFolder)
+      ? rawFolder
+      : "salt-ember";
+
+  const timestamp = Math.floor((options.now ?? new Date()).getTime() / 1000);
+  const signature = signCloudinaryParams({ folder: safeFolder, timestamp }, apiSecret);
+
+  return {
+    ok: true,
+    value: {
+      cloudName,
+      apiKey,
+      timestamp,
+      signature,
+      folder: safeFolder,
+      uploadUrl: `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`,
+    },
+  };
 }
 
 export async function sendMetaOrderPlacedEvent(

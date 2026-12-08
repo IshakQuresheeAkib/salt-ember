@@ -18,7 +18,8 @@
     "admin:create": "npm --prefix backend run admin:create --",
     "admin:reset": "npm --prefix backend run admin:reset --",
     "menu:export-seed": "node scripts/export-menu-seed.mjs",
-    "verify:meta": "node scripts/verify-meta-capi.mjs"
+    "verify:meta": "node scripts/verify-meta-capi.mjs",
+    "check:launch": "node scripts/check-launch-readiness.mjs"
   },
   "dependencies": {
     "@gsap/react": "2.1.2",

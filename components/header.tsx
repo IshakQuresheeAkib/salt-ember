@@ -24,6 +24,7 @@ export function Header() {
           alt="Salt & Ember logo"
           width={200}
           height={200}
+          sizes="(max-width: 1536px) 64px, 96px"
           className="relative top-3 2xl:top-4 size-16 2xl:size-[4.8vw] rotate-45 object-contain mix-blend-multiply"
           priority
         />

@@ -12,7 +12,7 @@ export interface AdminProfile {
 }
 
 interface AdminShellProps {
-  activeNav: "orders" | "analytics" | "account";
+  activeNav: "orders" | "analytics" | "menu" | "settings" | "account";
   pendingBadge?: number;
   children: (admin: AdminProfile) => ReactNode;
 }
@@ -20,6 +20,8 @@ interface AdminShellProps {
 const NAV_ITEMS = [
   { key: "orders" as const, label: "Orders", href: "/admin/orders" },
   { key: "analytics" as const, label: "Analytics", href: "/admin/analytics" },
+  { key: "menu" as const, label: "Menu CMS", href: "/admin/menu" },
+  { key: "settings" as const, label: "Settings", href: "/admin/settings" },
   { key: "account" as const, label: "Account", href: "/admin" },
 ];
 

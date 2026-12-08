@@ -175,6 +175,18 @@ export default function AdminHomePage() {
           >
             Analytics
           </Link>
+          <Link
+            href="/admin/menu"
+            className="rounded-lg border border-border/60 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface"
+          >
+            Menu CMS
+          </Link>
+          <Link
+            href="/admin/settings"
+            className="rounded-lg border border-border/60 px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:bg-surface"
+          >
+            Settings
+          </Link>
           <button
             type="button"
             disabled={signingOut}
