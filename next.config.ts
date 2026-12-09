@@ -54,7 +54,6 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    if (process.env.NODE_ENV === "production") return [];
     const apiOrigin = (
       process.env.INTERNAL_API_ORIGIN || "http://127.0.0.1:4000"
     ).replace(/\/+$/, "");

@@ -13,7 +13,7 @@ export const FORBIDDEN_IMAGE_HOSTS = [
 const PLACEHOLDER_ENV_SNIPPETS = [
   "your_",
   "replace_with",
-  "salt_ember_dev",
+  "password",
   "example.com",
 ];
 

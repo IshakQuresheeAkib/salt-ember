@@ -38,7 +38,7 @@ export function Menu() {
       </div>
       <CardCarousel
         cards={menuPages}
-        initialIndex={3}
+        initialIndex={0}
         onCardActivate={(index, trigger) => {
           cardTriggerRef.current = trigger;
           setShouldAnimateViewer(!trigger.matches(":focus-visible"));
