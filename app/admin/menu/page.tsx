@@ -658,7 +658,7 @@ function AdminMenuManager() {
           Loading menu catalog...
         </div>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[260px_1fr]">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[260px_minmax(0,1fr)]">
           {/* Categories Sidebar */}
           <aside className="space-y-2 rounded-2xl border border-border/40 bg-surface p-3.5">
             <h2 className="px-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
@@ -741,7 +741,7 @@ function AdminMenuManager() {
                 onChange={(e) =>
                   setAvailabilityFilter(e.target.value as "all" | "available" | "sold_out")
                 }
-                className="rounded-lg border border-border/50 bg-background px-3 py-2 text-xs text-foreground"
+                className="w-full rounded-lg border border-border/50 bg-background px-3 py-2 text-xs text-foreground sm:w-auto"
               >
                 <option value="all">All Availability</option>
                 <option value="available">Available Only</option>
@@ -760,7 +760,7 @@ function AdminMenuManager() {
                   return (
                     <article
                       key={item.id}
-                      className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-surface p-3.5 ${
+                      className={`flex flex-col gap-3 rounded-xl border bg-surface p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${
                         item.isAvailable ? "border-border/40" : "border-orange/60 opacity-85"
                       }`}
                     >
@@ -813,7 +813,7 @@ function AdminMenuManager() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-end gap-2 sm:justify-start">
                         <button
                           type="button"
                           disabled={isBusy}
@@ -860,7 +860,7 @@ function AdminMenuManager() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="category-modal-title"
-            className="w-full max-w-lg rounded-2xl border border-border/60 bg-surface p-5 shadow-2xl"
+            className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border/60 bg-surface p-5 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h2 id="category-modal-title" className="text-lg font-semibold text-foreground">
@@ -1006,7 +1006,7 @@ function AdminMenuManager() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="dish-modal-title"
-            className="my-auto max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border/60 bg-surface p-5 shadow-2xl"
+            className="my-auto max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border/60 bg-surface p-5 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h2 id="dish-modal-title" className="text-lg font-semibold text-foreground">
