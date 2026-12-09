@@ -71,14 +71,6 @@ export const menuPages: CardItem[] = [
     imgUrl: "https://res.cloudinary.com/dhfg728um/image/upload/f_auto,q_auto/v1791697564/salt-ember/718816246_122132414067161286_6768096711618002859_n.jpg",
   },
   {
-    alt: "Salt & Ember menu page 18",
-    imgUrl: "https://res.cloudinary.com/dhfg728um/image/upload/f_auto,q_auto/v1791697569/salt-ember/719127559_122132414121161286_9030078855108927897_n.jpg",
-  },
-  {
-    alt: "Salt & Ember menu page 19",
-    imgUrl: "https://res.cloudinary.com/dhfg728um/image/upload/f_auto,q_auto/v1791697566/salt-ember/718895739_122132414169161286_7018089502648193477_n.jpg",
-  },
-  {
     alt: "Salt & Ember menu page 20",
     imgUrl: "https://res.cloudinary.com/dhfg728um/image/upload/f_auto,q_auto/v1791697560/salt-ember/718318489_122132414217161286_8904567683720636025_n.jpg",
   },
