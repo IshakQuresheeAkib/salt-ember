@@ -144,7 +144,7 @@ scripts/
   verify-meta-capi.mjs           # CLI for Meta CAPI dry-run and test events
 tests/                           # Node test runner suites (127 tests across 40 files)
 public/
-  hero-food/, images/food/       # local dish assets
+  images/menu/, images/food/    # local dish assets
   sounds/new-order.mp3           # admin new-order chime
   llms.txt, site.webmanifest     # AI crawler summary and web manifest
 ```
@@ -186,7 +186,7 @@ In local development, `next.config.ts` proxies `/api/*` to `INTERNAL_API_ORIGIN`
 - `lh3.googleusercontent.com` (Google Photos CDN assets)
 - `pngimg.com` (temporary development dish placeholders)
 
-Local images live in `public/images/food/` and `public/hero-food/`.
+Local images live in `public/images/food/` and `public/images/menu/`.
 
 ## 4. Menu data, CMS, and spreadsheet pipeline
 
@@ -300,7 +300,7 @@ Components use Tailwind CSS v4 utilities for layout, spacing, typography, and ho
 
 ### Hero orbit, menu tabs, and testimonials
 
-- **Hero food orbit:** six items (Appetizer, Biriyani, Burger, Kebab, Pasta, Pizza) rotate every 500ms while visible. Rotation pauses when the tab is hidden or `prefers-reduced-motion` is enabled. Selection updates an `aria-live` region.
+- **Hero food orbit:** six items (Appetizer, Biriyani, Steak, Soup, Pasta, Pizza) rotate every 500ms while visible. Rotation pauses when the tab is hidden or `prefers-reduced-motion` is enabled. Selection updates an `aria-live` region.
 - **Food menu:** tabs use `role="tablist"`, `role="tab"` (`aria-selected`), and linked `role="tabpanel"` containers. Cards support inline variant pills, sold-out indicators, and accessible **Add to Dish** stepper buttons.
 - **Testimonials:** three animated vertical columns duplicate items with `aria-hidden="true"` to avoid repeated screen-reader output. Under `prefers-reduced-motion`, animation stops and renders a static three-column grid.
 

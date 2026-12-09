@@ -41,6 +41,27 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     pageReference: "Pages 7-8",
   },
   {
+    id: "main-courses",
+    name: "Main Courses",
+    shortName: "Mains",
+    description: "Pan-roasted, glazed, stuffed, and grilled chicken and flaky dory fish specialties.",
+    pageReference: "Pages 9-13",
+  },
+  {
+    id: "sides",
+    name: "Side Dishes",
+    shortName: "Sides",
+    description: "Mexican rice, egg fried rice, creamy mashed potatoes, and butter-sautéed seasonal vegetables.",
+    pageReference: "Page 14",
+  },
+  {
+    id: "biryani",
+    name: "Biryani",
+    shortName: "Biryani",
+    description: "Aromatic spiced basmati rice layered with juicy cuts, boiled egg, and slow-braised flavour.",
+    pageReference: "Page 15",
+  },
+  {
     id: "beef-steaks",
     name: "Beef Steaks",
     shortName: "Steaks",
@@ -48,11 +69,11 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     pageReference: "Pages 16-18",
   },
   {
-    id: "main-courses",
-    name: "Main Courses",
-    shortName: "Mains",
-    description: "Pan-roasted, glazed, stuffed, and grilled chicken and flaky dory fish specialties.",
-    pageReference: "Pages 9-13",
+    id: "kebabs-naan",
+    name: "Kebabs & Naan",
+    shortName: "Kebabs & Naan",
+    description: "Yogurt-marinated tandoor skewers and freshly baked buttery naans.",
+    pageReference: "Page 21",
   },
   {
     id: "pasta-spaghetti",
@@ -76,27 +97,6 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     pageReference: "Page 25",
   },
   {
-    id: "kebabs-naan",
-    name: "Kebabs & Naan",
-    shortName: "Kebabs & Naan",
-    description: "Yogurt-marinated tandoor skewers and freshly baked buttery naans.",
-    pageReference: "Page 21",
-  },
-  {
-    id: "biryani",
-    name: "Biryani",
-    shortName: "Biryani",
-    description: "Aromatic spiced basmati rice layered with juicy cuts, boiled egg, and slow-braised flavour.",
-    pageReference: "Page 15",
-  },
-  {
-    id: "sides",
-    name: "Side Dishes",
-    shortName: "Sides",
-    description: "Mexican rice, egg fried rice, creamy mashed potatoes, and butter-sautéed seasonal vegetables.",
-    pageReference: "Page 14",
-  },
-  {
     id: "beverages",
     name: "Beverages",
     shortName: "Beverages",
@@ -109,7 +109,7 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     shortName: "Desserts",
     description: "Velvety cheesecakes, warm fudge brownies, and sweet oven-baked treats.",
     pageReference: "Page 27",
-  },
+  }
 ];
 
 export const FOOD_DISHES: FoodItem[] = [
