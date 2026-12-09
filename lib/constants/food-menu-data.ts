@@ -48,13 +48,6 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     pageReference: "Pages 16-18",
   },
   {
-    id: "slow-cooked",
-    name: "Slow-Cooked Meat",
-    shortName: "Slow-Cooked",
-    description: "Tender beef ribs slow-smoked and oven-braised in tangy-sweet barbecue glaze.",
-    pageReference: "Page 19",
-  },
-  {
     id: "main-courses",
     name: "Main Courses",
     shortName: "Mains",
@@ -120,16 +113,7 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
 ];
 
 export const FOOD_DISHES: FoodItem[] = [
-  {
-    id: "starter-bbq-chicken",
-    name: "Barbecue Chicken",
-    category: "starters",
-    price: "550 TK",
-    description: "Served with veggies",
-    portion: "Served with veggies",
-    isPopular: true,
-    image: "/images/food/magnific-burger.png",
-  },
+
   {
     id: "starter-1",
     name: "Prawn Sticks (6 pcs)",
@@ -138,7 +122,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Fresh shelled prawns, grilled on sticks and served with French fries.",
     portion: "6 pcs",
     isPopular: true,
-    image: "/images/food/appetizer.png",
+    image: "/images/menu/appetizers/prawn-sticks.webp",
   },
   {
     id: "starter-2",
@@ -147,7 +131,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "440 TK",
     description: "Four pieces of crispy, deep-fried boneless chicken thighs served with French fries. A kids' favorite!",
     portion: "4 pcs",
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97926.png",
+    image: "/images/menu/appetizers/chicken-basket.webp",
   },
   {
     id: "starter-3",
@@ -166,7 +150,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "200 TK",
     description: "Crispy golden fries seasoned to perfection.",
     portion: "1 basket",
-    image: "https://pngimg.com/uploads/fries/fries_PNG97888.png",
+    image: "/images/menu/appetizers/french-fries.webp",
   },
   {
     id: "starter-5",
@@ -175,7 +159,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "480 TK",
     description: "Crispy, golden-breaded shrimps fried to perfection.",
     portion: "6 pcs",
-    image: "https://pngimg.com/uploads/shrimps/shrimps_PNG96483.png",
+    image: "/images/menu/appetizers/golden-fried-shrimp.webp",
   },
   {
     id: "starter-6",
@@ -184,7 +168,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "450 TK",
     description: "Juicy mushrooms sautéed in a rich garlic butter sauce.",
     portion: "1 plate",
-    image: "https://pngimg.com/uploads/mushroom/mushroom_PNG3224.png",
+    image: "/images/menu/appetizers/garlic-mushrooms.webp",
   },
   {
     id: "starter-7",
@@ -194,7 +178,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Lightly battered and fried calamari, crispy on the outside and tender on the inside.",
     portion: "1 plate",
     isPopular: true,
-    image: "https://pngimg.com/uploads/shrimps/shrimps_PNG96481.png",
+    image: "/images/menu/appetizers/fried-calamari-rings.webp",
   },
   {
     id: "starter-8",
@@ -204,7 +188,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Classic crispy wings tossed in a tangy and spicy buffalo sauce.",
     portion: "6 pcs",
     isSpicy: true,
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97920.png",
+    image: "/images/menu/appetizers/buffalo-wings.webp",
   },
   {
     id: "starter-9",
@@ -215,7 +199,7 @@ export const FOOD_DISHES: FoodItem[] = [
     portion: "6 pcs",
     isPopular: true,
     isSpicy: true,
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97919.png",
+    image: "/images/menu/appetizers/naga-wings.webp",
   },
   {
     id: "starter-10",
@@ -224,7 +208,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "450 TK",
     description: "Spicy and juicy wings coated in a fiery BBQ sauce.",
     portion: "6 pcs",
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97918.png",
+    image: "/images/menu/appetizers/bbq-wings.webp",
   },
   {
     id: "starter-11",
@@ -234,7 +218,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Crispy French fries topped with a minced beef sauce and melted mozzarella, then baked.",
     portion: "1 bowl",
     isPopular: true,
-    image: "https://pngimg.com/uploads/fries/fries_PNG97881.png",
+    image: "/images/menu/appetizers/poutine.webp",
   },
   {
     id: "starter-12",
@@ -243,7 +227,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "290 TK",
     description: "Golden-brown wontons filled with a savory mixture of seasoned chicken and fried to perfection.",
     portion: "8 pcs",
-    image: "https://pngimg.com/uploads/dumplings/dumplings_PNG75.png",
+    image: "/images/menu/appetizers/fried-wonton.webp",
   },
   {
     id: "soup-1",
@@ -252,7 +236,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "380 TK",
     description: "A savory blend of rich, flavored creamy mushroom soup served with toasted garlic bread.",
     portion: "1:1",
-    image: "/sou.png",
+    image: "/images/menu/soups/cream-of-mushroom.webp",
   },
   {
     id: "soup-2",
@@ -262,7 +246,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "A classic thick soup made with chicken stock, chicken, prawns, lemongrass and coriander leaves.",
     portion: "1:1 / 1:3",
     isPopular: true,
-    image: "https://pngimg.com/uploads/soup/soup_PNG114.png",
+    image: "/images/menu/soups/thai-soup-thick.webp",
   },
   {
     id: "soup-3",
@@ -272,7 +256,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "A spicy clear broth featuring squid, dory fish, prawns and crab, infused with galangal and lemongrass.",
     portion: "1:1",
     isSpicy: true,
-    image: "https://pngimg.com/uploads/soup/soup_PNG113.png",
+    image: "/images/menu/soups/seafood-clear-soup.webp",
   },
   {
     id: "soup-4",
@@ -282,7 +266,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "A steaming bowl of rich broth served with ramen noodles, grilled chicken breast, mushrooms, and an egg.",
     portion: "1 bowl",
     isPopular: true,
-    image: "https://pngimg.com/uploads/soup/soup_PNG112.png",
+    image: "/images/menu/soups/ramen-noodle-soup.webp",
   },
   {
     id: "salad-1",
@@ -292,7 +276,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Crispy chicken, crunchy toasted cashews, and fresh garden vegetables tossed in a tangy dressing.",
     portion: "1 plate",
     isPopular: true,
-    image: "https://pngimg.com/uploads/salad/salad_PNG2819.png",
+    image: "/images/menu/salads/chicken-cashew-nut-salad.webp",
   },
   {
     id: "salad-2",
@@ -301,7 +285,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "450 TK",
     description: "Red onion, fresh parsley, kidney beans, olive oil, paprika, black pepper, and salt with lime-cilantro dressing.",
     portion: "1 plate",
-    image: "https://pngimg.com/uploads/salad/salad_PNG2818.png",
+    image: "/images/menu/salads/red-bean-salad.webp",
   },
   {
     id: "salad-3",
@@ -310,7 +294,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "500 TK",
     description: "Grilled chicken breast with seasonal vegetables and lime-cilantro dressing.",
     portion: "1 plate",
-    image: "https://pngimg.com/uploads/salad/salad_PNG2817.png",
+    image: "/images/menu/salads/grilled-chicken-salad.webp",
   },
   {
     id: "salad-4",
@@ -319,7 +303,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "550 TK",
     description: "A tropical and savory dish combining shredded chicken with pineapple chunks, vegetables, and honey mustard.",
     portion: "1 plate",
-    image: "https://pngimg.com/uploads/salad/salad_PNG2816.png",
+    image: "/images/menu/salads/chicken-hawaiian-salad.webp",
   },
   {
     id: "salad-5",
@@ -328,7 +312,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "450 TK",
     description: "Diced pineapple, apple, grapes, and carrots bound together with a mayonnaise dressing.",
     portion: "1 plate",
-    image: "https://pngimg.com/uploads/salad/salad_PNG2815.png",
+    image: "/images/menu/salads/russian-salad.webp",
   },
   {
     id: "salad-6",
@@ -337,7 +321,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "600 TK",
     description: "Lettuce, tomatoes, cucumbers, sliced red onions, bell peppers, black olives, tangy feta, and Greek dressing.",
     portion: "1 plate",
-    image: "https://pngimg.com/uploads/salad/salad_PNG2814.png",
+    image: "/images/menu/salads/greek-salad.webp",
   },
   {
     id: "steak-1",
@@ -347,7 +331,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "A grand, bone-in steak for the ultimate carnivore experience. Seared and served with sautéed vegetables, mashed potatoes, and three sauces.",
     portion: "500g",
     isPopular: true,
-    image: "https://pngimg.com/uploads/steak/steak_PNG94.png",
+    image: "/images/menu/steaks/tomahawk-steak.webp",
   },
   {
     id: "steak-2",
@@ -357,7 +341,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Premium sirloin steak grilled to perfection and served with classic sides and custom sauces.",
     portion: "300g",
     isPopular: true,
-    image: "https://pngimg.com/uploads/steak/steak_PNG93.png",
+    image: "/images/menu/steaks/sirloin-steak.webp",
   },
   {
     id: "steak-3",
@@ -366,57 +350,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "1990 TK",
     description: "A rich and flavorful t-bone cut, perfectly seasoned and flame-grilled.",
     portion: "300g",
-    image: "https://pngimg.com/uploads/steak/steak_PNG92.png",
-  },
-  {
-    id: "steak-4",
-    name: "Ribeye Steak (300g)",
-    category: "beef-steaks",
-    price: "1990 TK",
-    description: "Tender and juicy ribeye grilled to bring out its rich marbled flavors.",
-    portion: "300g",
-    isPopular: true,
-    image: "https://pngimg.com/uploads/steak/steak_PNG91.png",
-  },
-  {
-    id: "steak-5",
-    name: "Surf & Turf",
-    category: "beef-steaks",
-    price: "2120 TK",
-    description: "The best of both worlds: a succulent 200g ribeye steak paired with 1 pc lobster.",
-    portion: "200g + 1 pc lobster",
-    isPopular: true,
-    image: "https://pngimg.com/uploads/steak/steak_PNG90.png",
-  },
-  {
-    id: "slow-1",
-    name: "BBQ Back Ribs (500g)",
-    category: "slow-cooked",
-    price: "1890 TK",
-    description: "Leaner ribs from the upper ribcage, slow-cooked until tender in rich barbecue glaze.",
-    portion: "500g",
-    isPopular: true,
-    image: "https://pngimg.com/uploads/barbecue/barbecue_PNG69.png",
-  },
-  {
-    id: "slow-2",
-    name: "BBQ Short Ribs (500g)",
-    category: "slow-cooked",
-    price: "1900 TK",
-    description: "Tender beef short ribs, slow-smoked or oven-braised, coated in our signature tangy-sweet BBQ sauce.",
-    portion: "500g",
-    isPopular: true,
-    image: "https://pngimg.com/uploads/barbecue/barbecue_PNG68.png",
-  },
-  {
-    id: "main-bbq-chicken",
-    name: "Barbecue Chicken",
-    category: "main-courses",
-    price: "650 TK",
-    description: "Served with veggies",
-    portion: "Served with veggies",
-    isPopular: true,
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97928.png",
+    image: "/images/menu/steaks/t-bone-steak.webp",
   },
   {
     id: "main-1",
@@ -426,7 +360,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "A juicy chicken steak smothered in gooey, melted cheese, served with vegetables on a sizzling skillet.",
     portion: "1 serving",
     isPopular: true,
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97927.png",
+    image: "/images/menu/main-courses/sizzling-cheesy-chicken-steak.webp",
   },
   {
     id: "main-2",
@@ -435,7 +369,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "600 TK",
     description: "A delicious roll stuffed with cheesy chicken and herbs, accompanied by two choice sides.",
     portion: "1 serving",
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97926.png",
+    image: "/images/menu/main-courses/chicken-rollatini.webp",
   },
   {
     id: "main-3",
@@ -446,7 +380,7 @@ export const FOOD_DISHES: FoodItem[] = [
     portion: "1 serving",
     isPopular: true,
     isSpicy: true,
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97925.png",
+    image: "/images/menu/main-courses/peri-peri-chicken.webp",
   },
   {
     id: "main-4",
@@ -455,7 +389,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "540 TK",
     description: "A large, crisp-coated boneless chicken thigh served with a healthy smothering of cream gravy.",
     portion: "1 serving",
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97924.png",
+    image: "/images/menu/main-courses/texan-hasselback-fried-chicken.webp",
   },
   {
     id: "main-5",
@@ -465,7 +399,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Grilled chicken served with a rich, savory mushroom sauce featuring garlic and herb flavors.",
     portion: "1 serving",
     isPopular: true,
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97923.png",
+    image: "/images/menu/main-courses/grilled-chicken-with-creamy-mushroom-sauce.webp",
   },
   {
     id: "main-6",
@@ -474,7 +408,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "640 TK",
     description: "Dory fish served with a quick lemon-butter sauce made with browned butter and lemon.",
     portion: "1 serving",
-    image: "https://pngimg.com/uploads/fish/fish_PNG25140.png",
+    image: "/images/menu/main-courses/grilled-dory-fish.webp",
   },
   {
     id: "main-7",
@@ -483,7 +417,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "640 TK",
     description: "Crispy dory fish fillets coated in breadcrumbs and deep-fried until flaky and golden.",
     portion: "1 serving",
-    image: "https://pngimg.com/uploads/fish/fish_PNG25139.png",
+    image: "/images/menu/main-courses/english-breaded-fish-dory.webp",
   },
   {
     id: "main-8",
@@ -492,7 +426,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "590 TK",
     description: "A breaded, fried chicken cutlet smothered in marinara, topped with melted mozzarella and Parmesan, baked golden.",
     portion: "1 serving",
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97920.png",
+    image: "/images/menu/main-courses/chicken-parmesan.webp",
   },
   {
     id: "main-9",
@@ -501,7 +435,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "540 TK",
     description: "Tender chicken glazed in a sticky, flavorful sauce made with soy, honey, garlic, and ginger.",
     portion: "1 serving",
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97919.png",
+    image: "/images/menu/main-courses/honey-glazed-chicken.webp",
   },
   {
     id: "main-10",
@@ -510,7 +444,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "540 TK",
     description: "Smoky and sweet Caribbean-style grilled chicken seasoned with bold spices.",
     portion: "1 serving",
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97918.png",
+    image: "/images/menu/main-courses/bbq-grilled-chicken.webp",
   },
   {
     id: "main-11",
@@ -519,7 +453,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "540 TK",
     description: "Golden-brown crispy boneless chicken thighs served with a savory mushroom sauce.",
     portion: "1 serving",
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97917.png",
+    image: "/images/menu/main-courses/crispy-chicken-with-mushroom-sauce.webp",
   },
   {
     id: "main-12",
@@ -528,7 +462,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "550 TK",
     description: "Flattened chicken breast marinated in savory herbs, lemon juice, and sauces, grilled to tender perfection.",
     portion: "1 serving",
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97916.png",
+    image: "/images/menu/main-courses/chicken-steak.webp",
   },
   {
     id: "main-13",
@@ -537,7 +471,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "490 TK",
     description: "Tender chicken breast fillets sautéed in butter with mushrooms, onions, bell peppers, and garlic in rich crème.",
     portion: "1 serving",
-    image: "https://pngimg.com/uploads/fried_chicken/fried_chicken_PNG97915.png",
+    image: "/images/menu/main-courses/chicken-ala-creme.webp",
   },
   {
     id: "pasta-1",
@@ -547,7 +481,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Rich Alfredo sauce tossed with penne pasta and topped with shaved Parmesan.",
     portion: "1 bowl",
     isPopular: true,
-    image: "/images/food/pasta.png",
+    image: "/images/menu/pasta/creamy-chicken-alfredo.webp",
   },
   {
     id: "pasta-2",
@@ -557,7 +491,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Pasta with a tangy and spicy marinara sauce and fresh mixed seafood.",
     portion: "1 bowl",
     isSpicy: true,
-    image: "https://pngimg.com/uploads/pasta/pasta_PNG98619.png",
+    image: "/images/menu/pasta/seafood-marinara.webp",
   },
   {
     id: "pasta-3",
@@ -566,7 +500,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "550 TK",
     description: "Penne pasta with succulent shrimp tossed in a rich, velvety Alfredo sauce.",
     portion: "1 bowl",
-    image: "https://pngimg.com/uploads/pasta/pasta_PNG98618.png",
+    image: "/images/menu/pasta/creamy-shrimp-alfredo.webp",
   },
   {
     id: "pasta-4",
@@ -576,7 +510,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Slow-cooked minced beef in a robust tomato sauce over al dente spaghetti.",
     portion: "1 bowl",
     isPopular: true,
-    image: "https://pngimg.com/uploads/pasta/pasta_PNG98617.png",
+    image: "/images/menu/pasta/spaghetti-bolognese-beef.webp",
   },
   {
     id: "pasta-5",
@@ -585,7 +519,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "490 TK",
     description: "Oven-baked pasta with a creamy sauce, chicken, and lots of melted cheese.",
     portion: "1 bowl",
-    image: "https://pngimg.com/uploads/pasta/pasta_PNG98616.png",
+    image: "/images/menu/pasta/pasta-basta.webp",
   },
   {
     id: "pasta-6",
@@ -594,7 +528,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "520 TK",
     description: "Oven-baked pasta featuring beef slices, mushrooms, chili, cheese, and extra virgin olive oil.",
     portion: "1 bowl",
-    image: "https://pngimg.com/uploads/pasta/pasta_PNG98615.png",
+    image: "/images/menu/pasta/pasta-europa.webp",
   },
   {
     id: "pizza-1",
@@ -605,7 +539,7 @@ export const FOOD_DISHES: FoodItem[] = [
     portion: "10\" / 12\"",
     isPopular: true,
     isSpicy: true,
-    image: "/images/food/magnific-pizza.png",
+    image: "/images/menu/pizza/mexican-hot.webp",
   },
   {
     id: "pizza-2",
@@ -614,7 +548,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "850 / 1000 TK",
     description: "Grilled chicken tossed in BBQ sauce with sautéed mushrooms and capsicum.",
     portion: "10\" / 12\"",
-    image: "/images/food/pizza.png",
+    image: "/images/menu/pizza/bbq-chicken.webp",
   },
   {
     id: "pizza-3",
@@ -624,7 +558,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Marinara base with chicken pepperoni, chicken, Italian sausage, and crisp capsicum.",
     portion: "10\" / 12\"",
     isPopular: true,
-    image: "https://pngimg.com/uploads/pizza/pizza_PNG44094.png",
+    image: "/images/menu/pizza/meat-lovers.webp",
   },
   {
     id: "pizza-4",
@@ -756,7 +690,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Tender, boneless chicken marinated in yogurt, ginger, garlic, and freshly ground spices.",
     portion: "1 skewer",
     isPopular: true,
-    image: "/images/food/kebab.png",
+    image: "/images/menu/kebabs/tikka-kebab.webp",
   },
   {
     id: "kebab-2",
@@ -765,7 +699,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "350 TK",
     description: "Chicken marinated in a blend of fresh coriander, mint, green chilies, and spiced yogurt.",
     portion: "1 skewer",
-    image: "https://pngimg.com/uploads/kebab/kebab_PNG53.png",
+    image: "/images/menu/kebabs/hariyali-kebab.webp",
   },
   {
     id: "kebab-3",
@@ -775,7 +709,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Tender chicken marinated in a creamy, nutty paste of yogurt, cream, and cashews.",
     portion: "1 skewer",
     isPopular: true,
-    image: "https://pngimg.com/uploads/kebab/kebab_PNG52.png",
+    image: "/images/menu/kebabs/reshmi-kebab.webp",
   },
   {
     id: "kebab-4",
@@ -784,7 +718,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "220 TK",
     description: "Bone-in chicken marinated in spiced yogurt and roasted in the clay tandoor.",
     portion: "1 pc",
-    image: "https://pngimg.com/uploads/kebab/kebab_PNG51.png",
+    image: "/images/menu/kebabs/tandoori-chicken.webp",
   },
   {
     id: "kebab-5",
@@ -830,7 +764,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Smoky tandoori chicken tikka pieces served over fragrant spiced basmati biryani rice.",
     portion: "1 handi",
     isPopular: true,
-    image: "/images/food/biriyani.png",
+    image: "/images/menu/biryani/tikka-biryani.webp",
   },
   {
     id: "biryani-2",
@@ -839,7 +773,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "430 TK",
     description: "Aromatic long-grain rice layered with roasted chicken, chickpeas, and mild warming spices.",
     portion: "1 handi",
-    image: "https://pngimg.com/uploads/rice/rice_PNG98681.png",
+    image: "/images/menu/biryani/tandoori-kabuli-biryani.webp",
   },
   {
     id: "biryani-3",
@@ -849,7 +783,7 @@ export const FOOD_DISHES: FoodItem[] = [
     description: "Tender mutton slow-cooked with basmati rice, caramelized onions, mint, and saffron.",
     portion: "1 handi",
     isPopular: true,
-    image: "https://pngimg.com/uploads/rice/rice_PNG98680.png",
+    image: "/images/menu/biryani/mutton-hyderabadi-biryani.webp",
   },
   {
     id: "side-1",
@@ -858,7 +792,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "150 TK",
     description: "Spiced long-grain rice with sweet corn, kidney beans, and tomato aromatics.",
     portion: "1:1",
-    image: "https://pngimg.com/uploads/fries/fries_PNG97892.png",
+    image: "/images/menu/sides/mexican-fried-rice.webp",
   },
   {
     id: "side-2",
@@ -867,7 +801,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "150 TK",
     description: "Single portion of wok-tossed rice with fluffy scrambled egg and scallions.",
     portion: "1:1",
-    image: "https://pngimg.com/uploads/fries/fries_PNG97891.png",
+    image: "/images/menu/sides/egg-fried-rice.webp",
   },
   {
     id: "side-3",
@@ -876,7 +810,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "150 TK",
     description: "Fresh broccoli, cauliflower, carrots, and beans sautéed lightly in butter.",
     portion: "1:1",
-    image: "https://pngimg.com/uploads/fries/fries_PNG97890.png",
+    image: "/images/menu/sides/sauteed-vegetables.webp",
   },
   {
     id: "side-4",
@@ -885,7 +819,7 @@ export const FOOD_DISHES: FoodItem[] = [
     price: "150 TK",
     description: "Silky, buttery whipped potatoes seasoned with sea salt and cracked pepper.",
     portion: "1:1",
-    image: "https://pngimg.com/uploads/fries/fries_PNG97889.png",
+    image: "/images/menu/sides/mashed-potatoes.webp",
   },
   {
     id: "bev-1",

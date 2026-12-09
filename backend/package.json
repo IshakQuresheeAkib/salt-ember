@@ -4,15 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx watch --env-file-if-exists=../.env src/server.ts",
     "build": "tsup src/server.ts src/db/seed.ts src/db/migrate.ts src/db/admin.ts --format esm --platform node --target node22 --out-dir dist --clean",
     "start": "node dist/server.js",
     "type-check": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx src/db/seed.ts",
-    "admin:create": "tsx src/db/admin.ts create",
-    "admin:reset": "tsx src/db/admin.ts reset"
+    "db:generate": "node --env-file-if-exists=../.env node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "node --env-file-if-exists=../.env node_modules/drizzle-kit/bin.cjs migrate",
+    "db:seed": "tsx --env-file-if-exists=../.env src/db/seed.ts",
+    "admin:create": "tsx --env-file-if-exists=../.env src/db/admin.ts create",
+    "admin:reset": "tsx --env-file-if-exists=../.env src/db/admin.ts reset"
   },
   "dependencies": {
     "drizzle-orm": "^0.44.0",

@@ -1,45 +1,41 @@
 # Salt & Ember
 
-> **Current implementation reference.** This document describes the repository as it exists in the working tree. It serves as the single reference for project scope, design tokens, architecture, and engineering rules. It does not establish that restaurant claims, menu items, imagery, testimonials, contact details, or external profiles have received client publication approval.
+> **Current implementation reference.** This file documents the repository as it exists in the working tree. It is the single reference for product scope, design tokens, architecture, and engineering rules. It does not certify that restaurant copy, menu items, photographs, reviews, contact details, or external profiles have client approval for publication.
 
 ## 1. Product
 
-Salt & Ember is a Cash-on-Delivery (COD) restaurant ordering platform and showcase built for a dining venue in Sylhet, Bangladesh. It pairs a Next.js 16 storefront and admin console with an Express.js + PostgreSQL 16 + Drizzle ORM backend.
+Salt & Ember is a Cash-on-Delivery (COD) restaurant ordering app and menu site for a dining venue in Sylhet, Bangladesh. It pairs a Next.js 16 storefront and admin console with an Express 5, PostgreSQL 16, and Drizzle ORM backend.
 
 ### Delivered capabilities
 
-- Header navigation and mobile bottom navigation linking to `#top`, `#menu`, `#testimonials`, and `#contact`, plus a live **My Orders** cart/status badge.
-- Hero presentation with a selectable six-item food orbit and automated rotation.
-- Database-backed interactive food menu section (`#dishes`) featuring 14 category tabs, 136 dishes, 9 dual-priced variant sets, badges for popular/spicy/sold-out states, inline variant pills, and a 90%-width **Add to Dish** CTA with quantity stepper.
-- Lazy-loaded **My Orders** drawer/modal (cart, COD checkout with Cloudflare Turnstile, Sylhet City Corporation Wards 1–42 & Outside-SCC support, Bengali-digit Bangladesh phone parsing, saved order tracking) and shareable `/order/[code]` status page.
-- Admin dashboard (`/admin/login`, `/admin/orders`, `/admin/analytics`, `/admin/menu`, `/admin/settings`) secured by `HttpOnly` `crypto.scrypt` session cookies, Origin CSRF checks, 15–20s order polling with sound-unlock alerts, Telegram failover alerts, COD payment tracking, revenue/dish analytics, full Menu CMS with Cloudinary signed uploads, and instant Next.js cache revalidation (`/internal/revalidate`).
-- Client-side carousel displaying 28 scanned menu pages served from Cloudinary.
-- Testimonial presentation with animated vertical columns or a static grid when reduced motion is preferred.
-- Dual-layer conversion tracking combining client Meta Pixel and server Meta Conversions API (CAPI), firing `OrderPlaced` on checkout and `Purchase` strictly once when an admin accepts an order.
-- Structured SEO data implementing Schema.org `Restaurant`, `WebSite`, and live database-backed `Menu` specifications.
+- Header navigation and mobile bottom bar linking to `#top`, `#menu`, `#testimonials`, and `#contact`, with a live **My Orders** cart and status badge.
+- Hero section with a six-item food orbit that rotates automatically and responds to manual selection.
+- Database-backed food menu (`#dishes`) with 14 category tabs, 136 dishes, 9 dual-priced variant sets, popular/spicy/sold-out badges, inline variant pills, and a 90%-width **Add to Dish** button with a quantity stepper.
+- Lazy-loaded **My Orders** modal with cart management, COD checkout guarded by Cloudflare Turnstile, Sylhet City Corporation Wards 1 to 42 and Outside-SCC delivery zones, Bangladesh phone parsing (including Bengali digits), saved order tracking in `localStorage`, and a shareable `/order/[code]` status page.
+- Admin console (`/admin/login`, `/admin/orders`, `/admin/analytics`, `/admin/menu`, `/admin/settings`) protected by `HttpOnly` session cookies, `crypto.scrypt` password hashes, and Origin CSRF checks. Includes 15-20s order polling with sound alerts, Telegram order alerts, COD payment tracking, revenue and dish analytics, a Menu CMS with Cloudinary signed uploads, and instant Next.js cache revalidation via `/internal/revalidate`.
+- Client-side carousel displaying 28 scanned menu pages hosted on Cloudinary, with a native dialog viewer.
+- Testimonials section with animated vertical columns that switch to a static grid when `prefers-reduced-motion` is active.
+- Dual-layer conversion tracking using browser Meta Pixel and server Meta Conversions API (CAPI). Checkout fires `OrderPlaced`, and admin order acceptance fires `Purchase` once per order.
+- Schema.org JSON-LD for `Restaurant`, `WebSite`, and a live database-backed `Menu`.
 - Contact footer with phone, WhatsApp, Google Maps, Facebook, and Instagram links.
 
 ### System boundaries
 
-The MVP launches with Guest Checkout + Cloudflare Turnstile + `localStorage` saved order tracking; Bangladesh SMS OTP customer login is intentionally deferred to Post-MVP once sender-ID approval completes. Payments are Cash on Delivery (`cod`) only. All operations run on a single Singapore VPS via Docker Compose + Caddy (`deploy/LAUNCH_RUNBOOK.md`).
+The MVP runs on Guest Checkout, Cloudflare Turnstile, and `localStorage` order history. Bangladesh SMS OTP login is deferred until Post-MVP after sender-ID approval. Payments are Cash on Delivery (`cod`) only. Production runs on a single Singapore VPS using Docker Compose and Caddy (see `deploy/LAUNCH_RUNBOOK.md`).
 
 ### Content approval boundary
 
-The code renders restaurant copy, dish descriptions, prices, reviews, photographs, and contact links.
-
-External stakeholders have not verified these values for legal publication. Treat all copy and media as implementation fixtures that require owner review before production launch. Specifically, current dish images in `lib/constants/food-menu-data.ts` are temporary placeholders; final images will be uploaded to Cloudinary and linked later.
+The repository contains restaurant copy, dish descriptions, prices, reviews, photographs, and contact links. Stakeholders have not approved these values for public release. Treat all copy and media as implementation fixtures until the owner reviews them. The 125 `pngimg.com` dish images in the seed catalog are temporary placeholders and must be replaced with commercial photography hosted on Cloudinary before launch.
 
 ## 2. Brand and visual system
 
 ### Visual direction
 
-The interface uses a dark, fire-led visual style. Orange accents represent heat and embers.
-
-Visual signatures include an asymmetric hero with curved orbit motion, dark glassmorphic cards with subtle backdrop blur, circular food imagery, and clean borders.
+The interface uses a dark, fire-led palette where orange accents signal heat and embers. Signatures include an asymmetric hero with curved orbit motion, dark glassmorphic dish cards with subtle backdrop blur, circular food imagery, and crisp borders.
 
 ### Runtime tokens
 
-`app/globals.css` defines the shared design tokens. Components access these tokens through Tailwind classes or CSS variables.
+`app/globals.css` defines the shared design tokens. Components read them through Tailwind utilities or CSS custom properties.
 
 | Token | Value | Role |
 | --- | --- | --- |
@@ -49,331 +45,328 @@ Visual signatures include an asymmetric hero with curved orbit motion, dark glas
 | `--surface` | derived via `color-mix()` | Raised dark container surfaces |
 | `--muted-foreground` | derived via `color-mix()` | Secondary descriptions and helper text |
 
-Tailwind v4 maps these tokens to `background`, `foreground`, `card`, `border`, `primary`, `muted-foreground`, `silver`, `orange`, `surface`, and `midnight-shadow` utility classes.
+Tailwind v4 maps these variables to `background`, `foreground`, `card`, `border`, `primary`, `muted-foreground`, `silver`, `orange`, `surface`, and `midnight-shadow` utility classes.
 
 ### Typography
 
 - `Cormorant Garamond` loads as `--font-display`.
-- `Inter` loads as `--font-body` for all standard copy.
+- `Inter` loads as `--font-body` for standard copy.
 - `Yeon Sung` loads as `--font-title` for section headings and hero titles.
 
 ### Responsive layout
 
-The layout uses a responsive page gutter of `clamp(16px, 4.5vw, 112px)` and limits content containers to 2200px.
+Pages use a fluid gutter of `clamp(16px, 4.5vw, 112px)` and cap container width at `2200px`.
 
-Configured breakpoint rules:
+Configured breakpoints:
 - `mobile`: below 480px.
 - `tablet`: below 801px.
 - `desktop`: 801px and wider.
 
-On screens below 801px, the hero stacks into a single column, and the fixed bottom navigation bar activates.
-
-The menu page carousel presents three visible cards on narrow viewports and five cards on wider screens.
+Below 801px, the hero stacks into one column and the fixed mobile bottom navigation bar appears. The scanned menu carousel shows three visible cards on narrow screens and five on wider viewports.
 
 ## 3. Technical architecture
 
 ### Technology stack
 
-- Next.js 16.3.4 (App Router)
-- React 19.2.8
-- TypeScript 5.9.3 (strict mode)
-- Tailwind CSS 4.3.3 with `tw-animate-css`
-- GSAP 3.15.0 and `@gsap/react` 2.1.2 (hero orbit, line reveals, SVG underline)
-- Framer Motion 13.2.0 (food tab transitions, testimonial columns)
-- Meta Graph API v22.0 via Next.js Server Actions with `after()`
-- `next/image` for responsive image rendering
-- Lucide React 1.45.0 for icons
-- `@netlify/plugin-nextjs` for serverless hosting compatibility
+Frontend (`package.json`):
+- Next.js 16.3.4 (App Router, `output: "standalone"`)
+- React 19.2.8 and TypeScript 5.9.3 (strict mode)
+- Tailwind CSS 4.3.3 with `tw-animate-css` 1.4.0
+- GSAP 3.15.0 and `@gsap/react` 2.1.2 (hero orbit, text reveals, SVG underline)
+- Framer Motion 13.2.0 (category tabs, testimonial columns)
+- Lucide React 1.45.0 for icons and `next/image` for responsive images
+
+Backend (`backend/package.json`):
+- Node.js `>=22.18.0`
+- Express 5.1.0 with Helmet 8.1.0
+- PostgreSQL 16 (`pg` 8.16.0) and Drizzle ORM 0.44.0 (`drizzle-kit` 0.31.1)
+- `tsup` 8.5.0 for ESM production builds
+
+Infrastructure and integrations:
+- Docker Compose (`caddy`, `web`, `api`, `postgres`, `pg-backup`) with Caddy 2 reverse proxy
+- Cloudflare Turnstile, Cloudinary signed uploads, Telegram Bot alerts, Meta Graph API `v22.0`
+- Nightly PostgreSQL dumps uploaded to Cloudflare R2/S3 via `rclone`
+- Legacy serverless configs (`netlify.toml`, `vercel.json`, `@netlify/plugin-nextjs`) remain in the repository until VPS cutover is verified
 
 ### Repository structure
 
 ```text
 app/
-  actions/meta-conversion.ts     # server action for background Meta CAPI dispatch
-  layout.tsx                     # document metadata, fonts, SEO schema, Meta Pixel
-  page.tsx                       # single-page component tree
-  globals.css                    # design tokens and custom CSS primitives
+  actions/meta-conversion.ts     # Server Actions for background Meta CAPI dispatch
+  admin/                         # admin console (login, orders, analytics, menu, settings)
+  healthz/route.ts               # Next.js container health probe
+  internal/revalidate/route.ts   # secret-gated menu cache invalidation endpoint
+  order/[code]/page.tsx          # shareable customer order status page
+  layout.tsx                     # metadata, fonts, Restaurant/WebSite JSON-LD, Meta Pixel
+  page.tsx                       # storefront entry (ISR + live Menu JSON-LD)
+  globals.css                    # design tokens and CSS primitives
+  robots.ts, sitemap.ts          # crawler rules and XML sitemap
+backend/
+  drizzle/                       # SQL migrations and Drizzle snapshots
+  src/
+    auth/password.ts             # crypto.scrypt hashing and session token helpers
+    db/                          # Postgres client, schema.ts, migrate, seed, admin CLI
+    middleware/                  # auth-admin cookie guard, Origin CSRF, rate limiter
+    routes/                      # menu, orders, admin-auth, admin-orders, admin-menu
+    services/notifications.ts    # Turnstile, Telegram, Cloudinary signing, Meta CAPI
+    server.ts                    # Express app factory and graceful shutdown entrypoint
 components/
-  header.tsx                     # desktop and mobile navigation
-  hero-section.tsx               # hero copy, CTAs, and food orbit wrapper
-  hero-food-selector.tsx         # GSAP hero food orbit and auto-rotation
-  food-menu-section.tsx          # categorized food menu with category tabs
-  food-menu-card.tsx             # glassmorphism food card with WhatsApp order CTA
-  menu.tsx                       # menu page viewer wrapper
-  testimonials.tsx               # Framer Motion animated reviews
-  footer.tsx                     # contact links and social media controls
-  meta-pixel.tsx                 # client Meta Pixel script loader and route tracker
-  mobile-bottom-nav.tsx          # fixed mobile bottom navigation
-  ui/                            # buttons, tabs, carousels, text animations
+  admin/                         # AdminShell layout and Web Audio sound alert helper
+  ordering/                      # CartProvider, MyOrdersModal, CheckoutForm, OrderSuccess
+  ui/                            # buttons, tabs, card carousel, dialog viewer, animations
+  header.tsx, footer.tsx, hero-section.tsx, hero-food-selector.tsx
+  food-menu-section.tsx, food-menu-card.tsx, menu.tsx, testimonials.tsx
+  meta-pixel.tsx, mobile-bottom-nav.tsx
+shared/
+  bd-phone.ts                    # Bangladesh phone normalization and Bengali digit parser
+  menu.ts                        # menu DTOs, store hours check, CMS validators
+  menu-seed.json                 # exported seed catalog for DB seeding and API fallback
+  meta-capi-core.ts              # shared Meta Graph API v22.0 client (web + API)
+  orders.ts                      # order DTOs, status transition rules, input validators
+  wards.ts                       # Sylhet City Corporation Wards 1-42 definitions
 lib/
-  constants/                     # menu items, categories, reviews, social links
-  card-carousel-layout.mts       # carousel math and responsive coordinates
-  gsap.ts                        # registered GSAP plugins and custom eases
-  meta-capi.ts                   # server-only Meta Conversions API client
-  pixel-tracker.ts               # client event helper and cookie resolver
-  seo-schema.ts                  # Schema.org JSON-LD structured data builder
-  types.ts, utils.ts             # shared TypeScript types and utilities
-scratch/
-  menu-template.csv              # exported food menu spreadsheet (CSV)
-  menu-template.xlsx             # exported food menu spreadsheet (Excel)
+  constants/                     # static fixtures (menu data, reviews, social, site config)
+  menu-data.ts                   # server-only cached menu loader and seed fallback
+  meta-capi.ts, pixel-tracker.ts # Next.js Meta CAPI wrapper and browser pixel helpers
+  seo-schema.ts                  # Schema.org JSON-LD builders
+  card-carousel-layout.mts, hero-food-autoplay-state.mts, menu-page-viewer-gesture.mjs
+  gsap.ts, tailwind.ts, types.ts, utils.ts
+deploy/
+  Caddyfile                      # reverse proxy rules and /internal/* external block
+  LAUNCH_RUNBOOK.md              # Singapore VPS provisioning and launch checklist
+  backup.sh, restore-drill.sh    # nightly pg_dump + R2 upload and scratch restore drill
 scripts/
-  export-menu-template.mjs       # exports food menu fixtures to CSV template
-  import-food-menu.mjs           # parses CSV/XLSX and regenerates TypeScript data
-  read-xlsx.py                   # Python helper for binary Excel parsing
-tests/                           # automated Node test suites
+  check-launch-readiness.mjs     # pre-launch image, env, and live HTTPS gate
+  export-menu-seed.mjs           # exports TypeScript menu fixtures to shared/menu-seed.json
+  export-menu-template.mjs       # exports menu fixtures to CSV
+  import-food-menu.mjs           # imports CSV/XLSX into lib/constants/food-menu-data.ts
+  generate-menu-spreadsheet.py, read-xlsx.py
+  verify-meta-capi.mjs           # CLI for Meta CAPI dry-run and test events
+tests/                           # Node test runner suites (127 tests across 40 files)
 public/
-  images/food/                   # local transparent PNG food dish images
-  images/menu/                   # local menu preview images
-  hero-food/                     # local hero orbit dish images
+  hero-food/, images/food/       # local dish assets
+  sounds/new-order.mp3           # admin new-order chime
+  llms.txt, site.webmanifest     # AI crawler summary and web manifest
 ```
+
+### Database schema
+
+`backend/src/db/schema.ts` defines 10 PostgreSQL tables managed with Drizzle migrations:
+- `menu_categories`, `menu_items`, `menu_item_variants`: live catalog, pricing in BDT, sort order, and availability flags.
+- `restaurant_settings`: singleton row (`id = 1`) storing `store_status_mode` (`auto`, `force_open`, `force_closed`), closed message, weekly `store_hours` JSON, SCC delivery fee, free-delivery threshold, and minimum order amount.
+- `admins`, `admin_sessions`: admin accounts, lockout counters, and hashed session tokens.
+- `customers`: customer phone records (`phone_e164`) and last delivery details.
+- `orders`, `order_items`, `order_status_events`: COD orders, idempotency keys, snapshotted line items, Meta attribution fields (`fbp`, `fbc`, `client_ip`, `user_agent`), `purchase_sent_at` guard, Telegram alert status, and audit trail events.
+
+### API surface
+
+Express mounts all routes under `/api`:
+- Public: `GET /api/health`, `GET /api/menu`, `POST /api/orders`, `GET /api/orders/:code`, `POST /api/orders/:code/cancel`.
+- Admin auth: `POST /api/admin/auth/login`, `POST /api/admin/auth/logout`, `GET /api/admin/me`, `PATCH /api/admin/auth/password`.
+- Admin orders and analytics: `GET /api/admin/orders`, `GET /api/admin/orders/:id`, `PATCH /api/admin/orders/:id/status`, `PATCH /api/admin/orders/:id/payment`, `GET /api/admin/analytics`.
+- Admin CMS and settings: `GET /api/admin/menu`, `POST/PATCH/DELETE /api/admin/categories`, `POST/PATCH/DELETE /api/admin/dishes`, `PATCH /api/admin/dishes/:id/availability`, `PUT /api/admin/dishes/:id/variants`, `POST /api/admin/uploads/sign`, `GET/PUT /api/admin/settings`, `POST /api/admin/settings/telegram-test`.
+
+In local development, `next.config.ts` proxies `/api/*` to `INTERNAL_API_ORIGIN` (default `http://127.0.0.1:4000`). In production, Caddy routes `/api/*` to `api:4000`, routes all other traffic to `web:3000`, and returns `404` for external `/internal/*` requests.
 
 ### Rendering boundaries
 
-`app/page.tsx` renders on the server. Client components handle browser events, animation frames, and user state:
-
-- `hero-food-selector.tsx`: monitors visibility, viewport dimensions, and GSAP timelines.
-- `food-menu-section.tsx`: stores active category filter and renders dish cards.
-- `food-menu-card.tsx`: manages image load state, WhatsApp order URLs, and conversion events.
-- `card-carousel.tsx`: tracks active menu page index, keyboard arrows, and gesture swipes.
-- `testimonials.tsx`: drives continuous column translation with Framer Motion.
-- `meta-pixel.tsx`: observes route changes and executes browser pixel events.
+`app/page.tsx` renders on the server with `revalidate = 300`. It loads live menu data through `getCachedMenu()` (falling back to `shared/menu-seed.json` if the API is unavailable) and passes serialized props to client islands:
+- `cart-provider.tsx`, `my-orders-modal.tsx`, `checkout-form.tsx`: cart state, `localStorage` order history, Turnstile verification, and COD submission.
+- `hero-food-selector.tsx`: visibility tracking, viewport sizing, and GSAP timelines.
+- `food-menu-section.tsx` and `food-menu-card.tsx`: category tabs, variant selection, sold-out state, and cart stepper controls.
+- `card-carousel.tsx` and `menu-page-viewer.tsx`: carousel index, keyboard arrows, swipe gestures, and native dialog viewer.
+- `testimonials.tsx`: Framer Motion column loop with reduced-motion fallback.
+- `meta-pixel.tsx`: browser Meta Pixel loader and route observer.
+- `components/admin/admin-shell.tsx` and `/admin/*` pages: authenticated operational views and 15-20s order polling.
 
 ### Image hosting rules
 
-Remote image hostnames configured in `next.config.ts`:
-- `res.cloudinary.com` (scanned menu pages and media assets)
-- `lh3.googleusercontent.com` (Google Photos CDN dish images)
-- `pngimg.com` (food dish illustrations)
+`next.config.ts` permits remote images from:
+- `res.cloudinary.com` (scanned menu pages and CMS-uploaded dish photos)
+- `lh3.googleusercontent.com` (Google Photos CDN assets)
+- `pngimg.com` (temporary development dish placeholders)
 
-Local images reside in `public/images/food/` and `public/hero-food/`.
+Local images live in `public/images/food/` and `public/hero-food/`.
 
-## 4. Menu data and spreadsheet pipeline
+## 4. Menu data, CMS, and spreadsheet pipeline
 
-### Data source and models
+### Live catalog and caching
 
-`lib/constants/food-menu-data.ts` stores canonical menu fixtures. It exports 14 food categories and 136 food dishes.
+PostgreSQL is the runtime source of truth for categories, dishes, variants, and store settings. `lib/menu-data.ts` fetches `GET /api/menu` with the Next.js `menu` cache tag (300-second TTL). When an admin updates a category, dish, variant, or store setting, Express calls `POST /internal/revalidate` with `x-revalidate-secret` so the storefront reflects changes right away.
 
 > [!WARNING]
-> **Launch Gate — Commercial Image Licensing:** The 125 `pngimg.com` food illustrations used in `lib/constants/food-menu-data.ts` are CC BY-NC 4.0 temporary development placeholders. Because Salt & Ember is a commercial establishment, these placeholder images **must be replaced** with licensed, proprietary, or royalty-free commercial photography (hosted on Cloudinary or local storage) prior to public production launch. Commercial deployment with `pngimg.com` assets is strictly prohibited.
+> **Pre-launch blocker for commercial image licensing:** The 125 `pngimg.com` food illustrations in `lib/constants/food-menu-data.ts` and `shared/menu-seed.json` carry a CC BY-NC 4.0 license. Because Salt & Ember is a commercial business, replace every placeholder with licensed or proprietary photography on Cloudinary before public launch. Verify zero placeholders remain with `npm run check:launch -- --strict`.
 
-Each category defines five fields:
-- `id`: unique category identifier (e.g., `beef-steaks`, `starters`).
-- `name`: full display name.
-- `shortName`: compact name for mobile tabs.
-- `description`: culinary overview of the category.
-- `pageReference`: page label from the printed menu PDF.
+### Seed and spreadsheet workflow
 
-Each dish (`FoodItem`) defines these attributes:
-- `id`: unique kebab-case slug generated from dish name.
-- `name`: dish title.
-- `price`: price string in Bangladesh Taka (e.g., `550 TK` or dual price `850 / 1000 TK`).
-- `category`: key linking to a valid category ID.
-- `portion`: optional portion specifier (e.g., `1:1`, `4 pcs`, `8" / 12"`).
-- `description`: optional ingredients or preparation text.
-- `image`: local path or remote URL (currently temporary placeholders; permanent Cloudinary links to be added later).
-- `isPopular`: optional boolean flag for popular badge.
-- `isSpicy`: optional boolean flag for spicy indicator.
+`lib/constants/food-menu-data.ts` holds the baseline fixtures (14 categories, 136 dishes). `shared/menu-seed.json` stores the normalized seed payload used by `npm run db:seed` and the offline fallback in `lib/menu-data.ts`.
 
-### Export workflow
-
-Run the export script to generate a spreadsheet template from current TypeScript fixtures:
+To edit the seed catalog in a spreadsheet:
 
 ```bash
+# 1. Export current fixtures to scratch/menu-template.csv
 node scripts/export-menu-template.mjs
+
+# 2. Import edited CSV or XLSX back into lib/constants/food-menu-data.ts
+node scripts/import-food-menu.mjs scratch/menu-template.csv
+# or (requires Python 3 for scripts/read-xlsx.py)
+node scripts/import-food-menu.mjs scratch/menu-template.xlsx
+
+# 3. Regenerate shared/menu-seed.json and re-seed PostgreSQL
+npm run menu:export-seed
+npm run db:seed
 ```
 
-This command writes `scratch/menu-template.csv`.
+The importer validates category IDs against the 14 approved categories, formats numeric and dual prices with ` TK`, generates unique kebab-case slugs, and parses boolean flags (`TRUE`/`FALSE`, `1`/`0`, `yes`/`no`).
 
-### Import workflow and validation
+## 5. Ordering, admin security, and alerts
 
-Run the import script to update `lib/constants/food-menu-data.ts` from a CSV or XLSX file:
+### COD checkout and order lifecycle
+
+`POST /api/orders` validates customer input, normalizes Bangladesh mobile numbers (including Bengali digits via `shared/bd-phone.ts`), enforces store open hours and minimum order rules, verifies Cloudflare Turnstile, and recomputes all item prices and totals directly from PostgreSQL. Client-submitted prices are never trusted.
+
+Each submission requires a UUID `idempotencyKey` scoped to the customer to stop duplicate orders on retries. Delivery inside Sylhet City Corporation requires a ward number from 1 to 42 and applies the configured delivery fee (or free delivery above the threshold). Orders outside SCC set `deliveryFeePendingCall = true` so staff confirm the fee by phone.
+
+Valid status transitions live in `shared/orders.ts`:
+`pending` -> `accepted` -> `rider_on_the_way` -> `delivered` (or `cancelled` before delivery).
+
+Customers track orders inside **My Orders** or at `/order/[code]`, and can cancel a `pending` order before `pendingExpiresAt`.
+
+### Admin authentication and API hardening
+
+- Passwords hash with `crypto.scrypt` (`backend/src/auth/password.ts`) and enforce minimum strength rules.
+- Sessions use random tokens stored as SHA-256 hashes in `admin_sessions` and issued via `HttpOnly; SameSite=Lax` cookies (`Secure` on HTTPS).
+- Five failed login attempts lock the admin account for 15 minutes.
+- Mutating endpoints require Origin CSRF validation (`backend/src/middleware/csrf.ts`) and per-IP rate limits (`backend/src/middleware/rate-limit.ts`).
+- Express disables `x-powered-by`, runs Helmet, caps JSON bodies at `256kb`, and returns JSON for `400`, `404`, `413`, and `500` errors.
+
+### Notifications
+
+New orders trigger a Telegram Bot alert with retries (`backend/src/services/notifications.ts`). If Telegram fails, the order records `alert_error` and appears in the unalerted filter on `/admin/orders`. The admin orders page polls every 15 to 20 seconds and plays `public/sounds/new-order.mp3` once staff enable browser audio.
+
+## 6. Analytics and tracking (Meta Pixel and CAPI)
+
+### Shared CAPI core
+
+`shared/meta-capi-core.ts` sends server events to Meta Graph API `v22.0` without Next.js-specific imports, so both Next.js (`lib/meta-capi.ts`) and Express (`backend/src/services/notifications.ts`) share the same client. It normalizes Bangladesh phone numbers to digits with country code `88` and applies lowercase SHA-256 hashing to phone and name fields before dispatch.
+
+### Tracked events and deduplication
+
+- `PageView`: fires in `components/meta-pixel.tsx` on initial mount and route transitions.
+- `OrderPlaced`: fires from Express on `POST /api/orders` with `eventId: order_<orderCode>` and stored `fbp`/`fbc`, client IP, and User-Agent.
+- `Purchase`: fires from Express when an admin accepts an order, using `eventId: purchase_<orderCode>`. The `purchase_sent_at` column guarantees each order fires `Purchase` at most once.
+- `Contact` and `FindLocation`: fire on telephone, WhatsApp, and Google Maps clicks via `lib/pixel-tracker.ts` (browser pixel) and `app/actions/meta-conversion.ts` (Next.js Server Action using `after()`), deduplicated with `evt_<timestamp>_<random>`.
+
+### Environment variables and testing
+
+Set `NEXT_PUBLIC_META_PIXEL_ID`, `META_PIXEL_ID`, and `META_CAPI_TOKEN` in `.env` (or `.env.local`). When missing, tracking exits without throwing errors.
+
+For local testing, set `META_TEST_EVENT_CODE` (ignored when `NODE_ENV === "production"` unless `META_ALLOW_TEST_EVENTS=true`) and run:
 
 ```bash
-node scripts/import-food-menu.mjs scratch/menu-template.csv
-# or
-node scripts/import-food-menu.mjs scratch/menu-template.xlsx
+npm run verify:meta -- --dry-run
+npm run verify:meta -- --code=TEST12345
 ```
 
-The import engine applies these validation rules:
-- Validates category IDs against the 14 approved categories.
-- Verifies price strings contain digits only. It strips and re-applies ` TK` automatically.
-- Generates kebab-case slugs from dish names. It resolves duplicates with category prefixes or numeric suffixes.
-- Converts boolean flags (`TRUE`/`FALSE`, `1`/`0`, `yes`/`no`) into TypeScript booleans.
-- Supports `.csv` directly without extra dependencies. Binary `.xlsx` parsing invokes `scripts/read-xlsx.py` and requires Python 3.
+## 7. SEO, security headers, and deployment
 
-## 5. Analytics and tracking (Meta CAPI)
+### Structured data and crawling
 
-### Dual-layer tracking architecture
+- `app/layout.tsx` injects `WebSite` and `Restaurant` JSON-LD built by `lib/seo-schema.ts`.
+- `app/page.tsx` injects live database-backed `Menu` JSON-LD with `hasMenuSection` and `hasMenuItem` offers in `BDT`.
+- `app/robots.ts` allows `/` and disallows `/admin`, `/api`, `/internal`, and `/order`.
+- `app/sitemap.ts` publishes the canonical root URL with weekly change frequency.
+- `public/llms.txt` exposes a plain-text business and menu summary.
 
-The application implements dual-layer conversion tracking. Browser events fire through Meta Pixel, and matching server events fire through the Meta Conversions API (CAPI).
+### Security headers
 
-### Event deduplication
+`next.config.ts` sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Strict-Transport-Security: max-age=31536000; includeSubDomains` on all routes. It also adds `X-Robots-Tag: noindex, nofollow` on `/admin/:path*` and `/order/:path*`. Caddy adds `X-Robots-Tag: noindex, nofollow` on `/api/*` and blocks external `/internal/*` requests with `404`.
 
-Each tracked interaction creates a unique event ID through `generateMetaEventId()`. The ID uses the format `evt_<timestamp>_<random>`.
+### Production VPS and backups
 
-The client passes this ID to both Meta Pixel and the server action. Meta matches the shared ID to deduplicate browser and server records.
+`docker-compose.yml` runs five services: `caddy`, `web` (`Dockerfile.web`), `api` (`Dockerfile.api`), `postgres` (`postgres:16-alpine`, internal network only), and `pg-backup` (`Dockerfile.backup`). `deploy/backup.sh` runs nightly `pg_dump` archives, validates them with `pg_restore --list`, keeps 14 days locally, uploads to Cloudflare R2/S3 with 30-day retention, and alerts Telegram on failure. `deploy/restore-drill.sh` verifies restores against a temporary scratch database. See `deploy/LAUNCH_RUNBOOK.md` for full cutover steps.
 
-### Context resolution
+## 8. Styling, interaction, and accessibility contracts
 
-`lib/pixel-tracker.ts` reads `_fbp` and `_fbc` cookies on the client. If `_fbc` is missing, it builds the value from any incoming `?fbclid=` URL query.
+### Styling rules
 
-The server action resolves client IP and User-Agent headers. It inspects `x-nf-client-connection-ip` for Netlify deployments and falls back to standard headers.
+Components use Tailwind CSS v4 utilities for layout, spacing, typography, and hover states. `app/globals.css` holds design tokens, `:focus-visible` outlines, keyframe animations, GSAP SplitText hooks, hero orbit geometry, glassmorphism backdrop rules, and reduced-motion overrides.
 
-### Server action execution with after()
+### Navigation and focus
 
-`app/actions/meta-conversion.ts` executes server calls. It uses Next.js `after()` to handle HTTP requests in the background.
+- Primary anchors resolve to `#top`, `#menu`, `#testimonials`, and `#contact`. `#dishes` supports direct deep-linking to the interactive menu.
+- Mobile bottom navigation syncs its active state with scroll position and URL hash.
+- Keyboard focus uses a 2px `#E4E4E4` outline with a 4px offset.
 
-This execution guarantees tracking completes on serverless runtimes without slowing user navigation to WhatsApp or external destinations.
+### Hero orbit, menu tabs, and testimonials
 
-### Server-side CAPI implementation
-
-`lib/meta-capi.ts` enforces `server-only` execution. It sends conversion payloads to Meta Graph API `v22.0`.
-
-The code normalizes Bangladesh phone numbers to E.164 format (`+880`). It applies SHA-256 hashing to sensitive fields before dispatch.
-
-### Tracked events
-
-- `InitiateCheckout`: Fires when a visitor clicks the WhatsApp order action on a food card. Payload includes dish name, category, ID, and price in BDT.
-- `Contact`: Fires when a visitor clicks telephone links, general WhatsApp links, or Google Maps directions.
-- `PageView`: Fires in `components/meta-pixel.tsx` on initial page mount and route transitions.
-
-### Environment variables and fallback
-
-The tracking layer reads credentials from `.env.local`:
-- `NEXT_PUBLIC_META_PIXEL_ID` (and server fallback `META_PIXEL_ID`): Meta Pixel ID.
-- `META_CAPI_TOKEN`: System user access token for Graph API CAPI calls.
-- `META_TEST_EVENT_CODE`: Test event code from Meta Events Manager > Test events tab.
-
-When credentials are missing, tracker functions exit silently. All user interactions continue without error.
-
-### Testing and verification workflow
-
-1. **Meta Events Manager Test Events Tab**:
-   - Copy your server test event code (e.g., `TEST12345`) from **Events Manager > Your Dataset > Test events** tab.
-   - Configure `META_TEST_EVENT_CODE=TEST12345` in `.env.local` for local development.
-2. **Server-Side Verification CLI**:
-   - Run `npm run verify:meta -- --dry-run` to validate CAPI payload structure without network calls.
-   - Run `npm run verify:meta` (or `npm run verify:meta -- --code=TEST12345`) to dispatch an active test event to Meta Graph API and verify receipt in Events Manager.
-3. **Browser Testing & Deduplication**:
-   - In Events Manager Test events tab, use the "Test Browser Events" URL opener or Meta Pixel Helper to observe browser `PageView` and `InitiateCheckout`.
-   - In non-production environments, passing `?test_event_code=TEST12345` in the URL forwards the test code to the server action, allowing server events to route into the test sandbox.
-   - Meta automatically deduplicates matching client and server events via the shared `event_id` and marks them with a green "Deduplicated" badge.
-4. **Production Safeguard**:
-   - Test event codes are strictly stripped whenever `NODE_ENV === "production"` unless explicitly overridden on preview environments using `META_ALLOW_TEST_EVENTS=true`.
-   - Remove or leave blank `META_TEST_EVENT_CODE` on production host deployments (Vercel/Netlify).
-
-## 6. SEO and structured data
-
-### Schema.org graph
-
-`lib/seo-schema.ts` generates JSON-LD structured data injected into `app/layout.tsx`.
-
-The structured data graph includes:
-- `WebSite`: Canonical URL, search descriptions, and English (Bangladesh) language tagging.
-- `Restaurant`: Name, phone, geographic coordinates (Sylhet, Bangladesh), address, opening cuisine list, and map reference.
-- `Menu`: Contains `hasMenuSection` arrays for each category. Each section links `hasMenuItem` nodes containing name, description, image, and price offers in `BDT` currency.
-
-### Search and security configuration
-
-- `app/robots.ts`: Permits global search indexing and points to the XML sitemap.
-- `app/sitemap.ts`: Generates sitemap entry with weekly change frequency.
-- `next.config.ts`: Enforces security response headers:
-  - `X-Content-Type-Options: nosniff`
-  - `X-Frame-Options: DENY`
-  - `Referrer-Policy: strict-origin-when-cross-origin`
-  - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
-
-## 7. Styling architecture
-
-Component markup uses Tailwind CSS v4 utility classes for sizing, flexbox layout, grid alignment, typography, and hover feedback.
-
-`app/globals.css` retains rules for features impractical with inline utilities:
-- Global design token definitions and CSS custom properties.
-- Keyboard `:focus-visible` treatments.
-- Keyframe animations for map pins and glow rings.
-- Dynamic DOM elements inserted by GSAP SplitText.
-- Hero orbit curves and coordinate geometry.
-- Glassmorphism backdrop filter support for food cards.
-- Reduced-motion animation cancellation overrides.
-
-## 8. Interaction, motion, and accessibility contracts
-
-### Navigation anchors
-
-- Shared primary navigation anchors resolve to `#top`, `#menu`, `#testimonials`, and `#contact`; `#dishes` is anchorable for direct deep-linking and CAPI event attribution.
-- Mobile bottom navigation synchronizes active tabs with scroll position and URL hash.
-- Keyboard focus uses a two-pixel Silver Mist outline (`#E4E4E4`) with a four-pixel offset.
-
-### Hero food orbit
-
-- Six food categories: Appetizer, Biriyani, Burger, Kebab, Pasta, Pizza.
-- Automatic rotation cycles every 500ms when the document is visible.
-- Rotation pauses when `prefers-reduced-motion` is enabled or the browser tab is hidden.
-- Selecting an item updates an aria-live region to inform screen reader users.
-
-### Categorized food menu
-
-- Category tabs implement `role="tablist"` with individual `role="tab"` elements.
-- Active tabs toggle `aria-selected="true"`.
-- Tab panels use `role="tabpanel"` linked to matching tab IDs via `aria-labelledby`.
-- Dish cards provide accessible WhatsApp ordering buttons with descriptive `aria-label` text.
-
-### Testimonials and motion safety
-
-- Standard mode animates three vertical columns in a continuous translation loop.
-- Loop elements repeat with `aria-hidden="true"` to prevent duplicate screen reader reading.
-- When `prefers-reduced-motion` is detected, column animation stops and renders a static three-column grid.
+- **Hero food orbit:** six items (Appetizer, Biriyani, Burger, Kebab, Pasta, Pizza) rotate every 500ms while visible. Rotation pauses when the tab is hidden or `prefers-reduced-motion` is enabled. Selection updates an `aria-live` region.
+- **Food menu:** tabs use `role="tablist"`, `role="tab"` (`aria-selected`), and linked `role="tabpanel"` containers. Cards support inline variant pills, sold-out indicators, and accessible **Add to Dish** stepper buttons.
+- **Testimonials:** three animated vertical columns duplicate items with `aria-hidden="true"` to avoid repeated screen-reader output. Under `prefers-reduced-motion`, animation stops and renders a static three-column grid.
 
 ## 9. Content ownership
 
-Update these files when modifying static business information:
-- Menu items and categories: `lib/constants/food-menu-data.ts` (or run import script). *Note: Current dish images are temporary; final images will be uploaded to Cloudinary and updated here later.*
+- Live dishes, categories, prices, variants, and sold-out states: `/admin/menu` (PostgreSQL).
+- Store open/closed mode, weekly hours, delivery fees, and minimum order: `/admin/settings` (PostgreSQL).
+- Seed fixtures: `lib/constants/food-menu-data.ts` and `shared/menu-seed.json`.
 - Scanned menu pages: `lib/constants/menu.ts`.
 - Customer reviews: `lib/constants/testimonials.ts`.
-- Contact numbers, WhatsApp links, social profiles: `lib/constants/social-media.ts` and `lib/constants/site.ts`.
+- Contact numbers, WhatsApp links, and social profiles: `lib/constants/social-media.ts` and `lib/constants/site.ts`.
 - Page title and meta descriptions: `app/layout.tsx`.
 
 ## 10. Engineering rules
 
-- Keep components server-rendered by default. Add `"use client"` only for user state, DOM listeners, or animation hooks.
-- Use Next.js Server Actions with `after()` for background API tasks. Do not block client response threads.
-- Guard server-only secrets with `import "server-only"`. Never expose API tokens to the client bundle.
-- Keep GSAP and Framer Motion scopes separated. Do not animate the same DOM properties with both libraries.
-- Optimize images with `next/image`. Provide width, height, and meaningful alt text for content images.
-- Keep automated tests passing. Add unit tests in `tests/` when introducing business logic or data pipelines.
+- Keep components server-rendered by default. Add `"use client"` only for browser state, DOM listeners, or animations.
+- Put shared DTOs, status transitions, and input validators in `shared/` so Next.js and Express stay aligned.
+- Guard Next.js server secrets with `import "server-only"`. Use `after()` for non-blocking Next.js Server Actions.
+- Recompute order prices and totals from PostgreSQL inside the API. Never trust totals sent by the browser.
+- Keep GSAP and Framer Motion on separate DOM elements and properties.
+- Use `next/image` with explicit sizing and clear `alt` text.
+- Keep automated tests passing. Add tests under `tests/` when changing business logic, API routes, or UI contracts.
 
 ## 11. Local development and verification
 
 ### Commands
 
 ```bash
+# Install dependencies (root and backend)
 npm install
+npm --prefix backend install
+
+# Start Postgres (optional local Docker Compose) and run migrations + seed
+docker compose -f docker-compose.dev.yml up -d
+npm run db:migrate
+npm run db:seed
+npm run admin:create -- --email admin@saltandember.com --name "Admin"
+
+# Run frontend and backend in development
 npm run dev
+npm run dev:api
+
+# Quality checks and builds
 npm run lint
 npm run type-check
+npm run type-check:api
 npm test
 npm run build
+npm run build:api
+
+# Launch readiness gate
+npm run check:launch
 ```
 
-The test runner executes 80+ unit tests across components, layout coordinates, SEO schema, CAPI dispatch, and spreadsheet parsers:
-
-```bash
-npm test
-# or run a specific test file
-node --test tests/food-categories-tabs.test.mjs
-```
-
-Three integration tests verify live HTTP responses and run when `npm run dev` is active. They skip safely when the local server is inactive.
+`npm test` runs 127 automated tests across 40 files in `tests/*.test.mjs`, covering storefront components, accessibility, layout math, SEO schema, spreadsheet import/export, Meta CAPI, menu caching, admin auth, COD ordering, admin operations, Menu CMS, and launch hardening. Live-server integration tests skip safely when `npm run dev` is not running.
 
 ### Verification checklist
 
-Verify UI changes across mobile (375px) and desktop (1280px) viewports:
-- Header and mobile bottom navigation resolve to `#top`, `#menu`, `#testimonials`, `#contact`.
-- Hero orbit rotates cleanly and honours reduced motion.
-- Food menu category tabs switch dishes with smooth layout transitions.
-- WhatsApp order buttons open chat with correct pre-filled dish details and price.
-- Scanned menu carousel accepts keyboard arrow navigation and touch drag.
-- Structured data passes Google Rich Results testing without schema warnings.
+Check changes on mobile (375px) and desktop (1280px):
+- Header and mobile bottom bar link to `#top`, `#menu`, `#testimonials`, `#contact`, and open **My Orders**.
+- Hero orbit rotates smoothly and stops when `prefers-reduced-motion` is enabled.
+- Food menu tabs switch categories, variant pills update prices, and **Add to Dish** updates the cart badge.
+- COD checkout validates phone and Sylhet ward/Outside-SCC selection, creates an order, and persists it in **My Orders** and `/order/[code]`.
+- Admin login sets the session cookie, `/admin/orders` polls and transitions statuses, `/admin/analytics` updates totals, and `/admin/menu` updates storefront prices after revalidation.
+- Scanned menu carousel responds to keyboard arrows and touch swipes.
+- Structured data passes Google Rich Results checks without errors.
 
 ## 12. Documentation status
 
