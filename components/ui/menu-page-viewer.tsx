@@ -216,7 +216,7 @@ export default function MenuPageViewer({
     if (!pages.length) return;
 
     // Elevate only the initial carousel cover page to avoid network contention
-    if (pages[3]) preloadImage(pages[3].imgUrl, "high");
+    if (pages[0]) preloadImage(pages[0].imgUrl, "high");
 
     const isSaveData =
       typeof navigator !== "undefined" &&

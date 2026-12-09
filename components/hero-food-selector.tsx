@@ -547,8 +547,10 @@ export function HeroFoodSelector() {
               alt=""
               width={900}
               height={900}
+              sizes="(max-width: 800px) 260px, 480px"
               className="hero-dish"
               priority={food.id === "appetizer"}
+              fetchPriority={food.id === "appetizer" ? "high" : "low"}
             />
           </div>
         ))}

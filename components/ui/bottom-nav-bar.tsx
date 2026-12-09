@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { motion, useReducedMotion } from "framer-motion";
 import { type LucideIcon } from "lucide-react";
@@ -23,6 +23,7 @@ type BottomNavBarProps = {
   defaultIndex?: number;
   items?: readonly BottomNavBarItem[];
   stickyBottom?: boolean;
+  trailing?: ReactNode;
 };
 
 const getActiveIndexForHash = (
@@ -42,6 +43,7 @@ export function BottomNavBar({
   defaultIndex = 0,
   items = defaultNavItems,
   stickyBottom = false,
+  trailing,
 }: BottomNavBarProps) {
   const prefersReducedMotion = useReducedMotion();
   const initialIndex = Math.min(
@@ -158,6 +160,7 @@ export function BottomNavBar({
           </motion.button>
         );
       })}
+      {trailing}
     </motion.nav>
   );
 }

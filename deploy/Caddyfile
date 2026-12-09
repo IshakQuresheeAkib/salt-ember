@@ -1,0 +1,17 @@
+{$SITE_DOMAIN:localhost} {
+	encode zstd gzip
+	header -Server
+
+	handle /internal/* {
+		respond 404
+	}
+
+	handle /api/* {
+		header X-Robots-Tag "noindex, nofollow"
+		reverse_proxy api:4000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}

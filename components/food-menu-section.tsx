@@ -3,12 +3,10 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BookOpen, Utensils } from "lucide-react";
-import {
-  FOOD_CATEGORIES,
-  FOOD_DISHES,
-} from "@/lib/constants/food-menu-data";
+import type { FoodCategory } from "@/lib/constants/food-menu-data";
 import { CategoryTabs, type CategoryTabItem } from "@/components/ui/category-tabs";
 import { FoodMenuCard } from "@/components/food-menu-card";
+import type { FoodMenuCardDish } from "@/components/food-menu-card";
 import TextBlockAnimation from "@/components/ui/text-block-animation";
 import {
   contentShellClassName,
@@ -17,29 +15,43 @@ import {
 } from "@/lib/tailwind";
 import { cn } from "@/lib/utils";
 
-const CATEGORY_TABS: readonly CategoryTabItem[] = FOOD_CATEGORIES.map((cat) => ({
-  id: cat.id,
-  name: cat.name,
-  shortName: cat.shortName,
-  count: FOOD_DISHES.filter((dish) => dish.category === cat.id).length,
-}));
+export interface FoodMenuSectionProps {
+  categories?: FoodCategory[];
+  dishes?: FoodMenuCardDish[];
+}
 
-export function FoodMenuSection() {
+export function FoodMenuSection({
+  categories = [],
+  dishes = [],
+}: FoodMenuSectionProps = {}) {
   const [activeCategoryId, setActiveCategoryId] = useState<string>(
-    FOOD_CATEGORIES[0]?.id ?? "starters",
+    categories[0]?.id ?? "starters",
   );
   const prefersReducedMotion = useReducedMotion();
 
-  const activeCategoryDishes = useMemo(() => {
-    return FOOD_DISHES.filter((dish) => dish.category === activeCategoryId);
-  }, [activeCategoryId]);
+  const categoryTabs = useMemo<readonly CategoryTabItem[]>(
+    () =>
+      categories.map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        shortName: cat.shortName,
+        count: dishes.filter((dish) => dish.category === cat.id).length,
+      })),
+    [categories, dishes],
+  );
 
   const activeCategory = useMemo(() => {
     return (
-      FOOD_CATEGORIES.find((c) => c.id === activeCategoryId) ??
-      FOOD_CATEGORIES[0]
+      categories.find((c) => c.id === activeCategoryId) ??
+      categories[0]
     );
-  }, [activeCategoryId]);
+  }, [activeCategoryId, categories]);
+
+  const resolvedCategoryId = activeCategory?.id ?? activeCategoryId;
+
+  const activeCategoryDishes = useMemo(() => {
+    return dishes.filter((dish) => dish.category === resolvedCategoryId);
+  }, [dishes, resolvedCategoryId]);
 
   return (
     <section
@@ -63,46 +75,48 @@ export function FoodMenuSection() {
       {/* Main Tabs Navigation */}
       <div className="mt-10 md:mt-12">
         <CategoryTabs
-          categories={CATEGORY_TABS}
-          activeId={activeCategoryId}
+          categories={categoryTabs}
+          activeId={resolvedCategoryId}
           onSelect={setActiveCategoryId}
         />
       </div>
 
       {/* Active Category Description Strip */}
-      <div className="mt-6 flex flex-col justify-between gap-3 border-b border-white/5 pb-6 sm:flex-row sm:items-center">
-        <div>
-          <div className="flex items-center gap-3">
-            <h3 className="font-heading text-xl text-silver md:text-2xl">
-              {activeCategory.name}
-            </h3>
-            <span className="inline-flex items-center gap-1 rounded-md border border-border/30 bg-surface/50 px-2.5 py-0.5 text-xs text-muted-foreground">
-              <BookOpen className="h-3 w-3 text-orange" />
-              <span>{activeCategory.pageReference}</span>
-            </span>
+      {activeCategory && (
+        <div className="mt-6 flex flex-col justify-between gap-3 border-b border-white/5 pb-6 sm:flex-row sm:items-center">
+          <div>
+            <div className="flex items-center gap-3">
+              <h3 className="font-heading text-xl text-silver md:text-2xl">
+                {activeCategory.name}
+              </h3>
+              <span className="inline-flex items-center gap-1 rounded-md border border-border/30 bg-surface/50 px-2.5 py-0.5 text-xs text-muted-foreground">
+                <BookOpen className="h-3 w-3 text-orange" />
+                <span>{activeCategory.pageReference}</span>
+              </span>
+            </div>
+            <p className="mt-1 max-w-2xl text-xs text-muted-foreground sm:text-sm">
+              {activeCategory.description}
+            </p>
           </div>
-          <p className="mt-1 max-w-2xl text-xs text-muted-foreground sm:text-sm">
-            {activeCategory.description}
-          </p>
-        </div>
 
-        <div className="shrink-0 text-xs text-muted-foreground">
-          Showing <span className="font-semibold text-silver">{activeCategoryDishes.length}</span>{" "}
-          {activeCategoryDishes.length === 1 ? "dish" : "dishes"}
+          <div className="shrink-0 text-xs text-muted-foreground">
+            Showing <span className="font-semibold text-silver">{activeCategoryDishes.length}</span>{" "}
+            {activeCategoryDishes.length === 1 ? "dish" : "dishes"}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Food Cards Grid */}
       <div
         role="tabpanel"
-        id={`food-panel-${activeCategoryId}`}
-        aria-labelledby={`food-tab-${activeCategoryId}`}
+        id={`food-panel-${resolvedCategoryId}`}
+        aria-labelledby={`food-tab-${resolvedCategoryId}`}
         className="mt-8 pt-10 sm:pt-14"
       >
         <AnimatePresence mode="wait">
           {activeCategoryDishes.length > 0 ? (
             <motion.div
-              key={activeCategoryId}
+              key={resolvedCategoryId}
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}

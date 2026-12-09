@@ -2,15 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-test("meta-capi has server-only guard, pinned Graph API version, and Bangladesh normalization", () => {
-  const content = fs.readFileSync("lib/meta-capi.ts", "utf8");
-  assert.match(content, /import\s+["']server-only["']/);
-  assert.match(content, /META_GRAPH_API_VERSION\s*=\s*["']v22\.0["']/);
-  assert.match(content, /event_source_url/);
-  assert.match(content, /client_user_agent/);
-  assert.match(content, /digits\.startsWith\("01"\)\s*&&\s*digits\.length\s*===\s*11/);
-  assert.match(content, /"88"\s*\+\s*digits/);
-  assert.match(content, /country:\s*countryHash\s*\?\s*\[countryHash\]/);
+test("meta-capi has server-only guard and re-exports pure core with pinned Graph API version and Bangladesh normalization", () => {
+  const wrapper = fs.readFileSync("lib/meta-capi.ts", "utf8");
+  assert.match(wrapper, /import\s+["']server-only["']/);
+  assert.match(wrapper, /shared\/meta-capi-core/);
+
+  const core = fs.readFileSync("shared/meta-capi-core.ts", "utf8");
+  assert.doesNotMatch(core, /import\s+["']server-only["']/);
+  assert.match(core, /META_GRAPH_API_VERSION\s*=\s*["']v22\.0["']/);
+  assert.match(core, /event_source_url/);
+  assert.match(core, /client_user_agent/);
+  assert.match(core, /digits\.startsWith\("01"\)\s*&&\s*digits\.length\s*===\s*11/);
+  assert.match(core, /"88"\s*\+\s*digits/);
+  assert.match(core, /country:\s*countryHash\s*\?\s*\[countryHash\]/);
 });
 
 test("meta-conversion server action accepts client cookies and schedules with after()", () => {
@@ -37,12 +41,10 @@ test("pixel-tracker module generates valid WhatsApp URLs, deduplication event ID
   assert.match(content, /`fb\.1\.\$\{Date\.now\(\)\}\.\$\{fbclid\}`/);
 });
 
-test("FoodMenuCard includes WhatsApp order button with proper tracking trigger", () => {
+test("FoodMenuCard uses Add to Dish ordering CTA instead of per-card WhatsApp link", () => {
   const content = fs.readFileSync("components/food-menu-card.tsx", "utf8");
-  assert.match(content, /buildDishWhatsAppOrderUrl/);
-  assert.match(content, /Order\s*\$\{dish\.name\}\s*on WhatsApp/);
-  assert.match(content, /target="_blank"/);
-  assert.match(content, /onClick=\{triggerTracking\}/);
+  assert.match(content, /Add to Dish/);
+  assert.doesNotMatch(content, /buildDishWhatsAppOrderUrl/);
 });
 
 test("MetaPixel component supports App Router route transitions via usePathname", () => {
@@ -84,12 +86,12 @@ test("Meta deduplication event ID generates unique IDs inside triggerTracking pe
 });
 
 test("Meta testing verification: test_event_code supported in client, server actions, and CAPI", () => {
-  const capiContent = fs.readFileSync("lib/meta-capi.ts", "utf8");
+  const capiContent = fs.readFileSync("shared/meta-capi-core.ts", "utf8");
   assert.match(capiContent, /META_CAPI_TOKEN/, "must use META_CAPI_TOKEN");
   assert.match(capiContent, /testEventCode\?: string/, "options must define testEventCode");
   assert.match(
     capiContent,
-    /const isProd = process\.env\.NODE_ENV === "production"/,
+    /const isProd =\s*process\.env\.NODE_ENV === "production"/,
     "must check production environment"
   );
 
