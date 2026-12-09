@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export interface AdminProfile {
   id: string;
@@ -33,6 +33,22 @@ export function AdminShell({ activeNav, pendingBadge, children }: AdminShellProp
   const [attempt, setAttempt] = useState(0);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement | null>(null);
+
+  // On phones the nav scrolls sideways; keep the current section in view.
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !current) return;
+    const pad = 16;
+    const left = current.offsetLeft - pad;
+    const right = current.offsetLeft + current.offsetWidth + pad;
+    if (left < nav.scrollLeft) {
+      nav.scrollLeft = Math.max(0, left);
+    } else if (right > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = right - nav.clientWidth;
+    }
+  }, [admin]);
 
   useEffect(() => {
     let active = true;
@@ -87,7 +103,7 @@ export function AdminShell({ activeNav, pendingBadge, children }: AdminShellProp
 
   if (loadError) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
+      <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 px-6 text-center">
         <p role="alert" className="text-sm text-foreground">
           {loadError}
         </p>
@@ -98,7 +114,7 @@ export function AdminShell({ activeNav, pendingBadge, children }: AdminShellProp
             setLoading(true);
             setAttempt((n) => n + 1);
           }}
-          className="cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"
+          className="cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground max-lg:min-h-11"
         >
           Retry
         </button>
@@ -108,31 +124,49 @@ export function AdminShell({ activeNav, pendingBadge, children }: AdminShellProp
 
   if (loading || !admin) {
     return (
-      <main className="mx-auto flex min-h-screen max-w-2xl items-center justify-center px-6">
+      <main className="mx-auto flex min-h-dvh max-w-2xl items-center justify-center px-6">
         <p className="text-sm text-muted-foreground">Verifying admin session...</p>
       </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
+      {/* Phones: brand + sign out on top, nav scrolls sideways beneath. Tablet+: one row. */}
       <header className="sticky top-0 z-30 border-b border-border/40 bg-background/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-5">
-            <Link
-              href="/admin/orders"
-              className="text-xs font-semibold tracking-[0.2em] text-orange uppercase"
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 pt-1.5 sm:px-6 md:flex-nowrap md:gap-x-5 md:py-3">
+          <Link
+            href="/admin/orders"
+            className="order-1 shrink-0 py-2 text-xs font-semibold tracking-[0.2em] text-orange uppercase md:py-0"
+          >
+            Salt &amp; Ember
+          </Link>
+          <div className="order-2 ml-auto flex items-center gap-3 md:order-3 md:ml-0">
+            <span className="hidden max-w-40 truncate text-xs text-muted-foreground lg:inline">
+              {admin.name}
+            </span>
+            <button
+              type="button"
+              disabled={signingOut}
+              onClick={handleLogout}
+              className="cursor-pointer rounded-lg border border-border/60 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface disabled:opacity-60 max-lg:min-h-11"
             >
-              Salt &amp; Ember
-            </Link>
-            <nav aria-label="Admin navigation" className="flex items-center gap-1.5">
+              {signingOut ? "Signing out..." : "Sign Out"}
+            </button>
+          </div>
+          <nav
+            ref={navRef}
+            aria-label="Admin navigation"
+            className="admin-scroll-x order-3 -mx-4 flex w-[calc(100%+2rem)] items-center gap-1.5 px-4 pt-0.5 pb-2.5 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 md:order-2 md:mx-0 md:w-auto md:flex-1 md:overflow-visible md:p-0"
+          >
               {NAV_ITEMS.map((item) => {
                 const isActive = item.key === activeNav;
                 return (
                   <Link
                     key={item.key}
                     href={item.href}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+                    aria-current={isActive ? "page" : undefined}
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors max-lg:min-h-11 ${
                       isActive
                         ? "bg-primary text-primary-foreground"
                         : "text-foreground/80 hover:bg-surface hover:text-foreground"
@@ -153,20 +187,7 @@ export function AdminShell({ activeNav, pendingBadge, children }: AdminShellProp
                   </Link>
                 );
               })}
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-muted-foreground sm:inline">{admin.name}</span>
-            <button
-              type="button"
-              disabled={signingOut}
-              onClick={handleLogout}
-              className="cursor-pointer rounded-lg border border-border/60 px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-surface disabled:opacity-60"
-            >
-              {signingOut ? "Signing out..." : "Sign Out"}
-            </button>
-          </div>
+          </nav>
         </div>
       </header>
 
@@ -182,7 +203,7 @@ export function AdminShell({ activeNav, pendingBadge, children }: AdminShellProp
         </div>
       )}
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{children(admin)}</main>
+      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-6">{children(admin)}</main>
     </div>
   );
 }

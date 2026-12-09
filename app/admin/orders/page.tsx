@@ -476,7 +476,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
       {toasts.length > 0 && (
         <div
           aria-live="assertive"
-          className="fixed right-4 bottom-4 z-50 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2"
+          className="fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:w-80"
         >
           {toasts.map((toast) => (
             <div
@@ -496,7 +496,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-                className="cursor-pointer rounded p-1 text-muted-foreground hover:text-foreground"
+                className="-m-1 cursor-pointer rounded p-2 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -508,18 +508,18 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
       {/* Header bar: Title + Sound toggle + Refresh */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-[var(--font-title)] text-3xl text-foreground">Live Orders</h1>
+          <h1 className="font-[var(--font-title)] text-2xl text-foreground sm:text-3xl">Live Orders</h1>
           <p className="text-xs text-muted-foreground">
             Auto-refreshes every 15s while open
             {lastUpdated ? ` · Last sync ${lastUpdated} BST` : ""}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid w-full grid-cols-[1fr_auto] gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <button
             type="button"
             onClick={handleToggleSound}
-            className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold transition-colors max-lg:min-h-11 ${
               soundEnabled
                 ? "border-orange bg-orange/15 text-foreground"
                 : "border-border/60 bg-surface text-foreground hover:border-orange"
@@ -533,7 +533,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
             ) : (
               <>
                 <BellOff className="h-4 w-4 text-muted-foreground" />
-                Sound Alerts: OFF · Enable Sound
+                Sound Alerts: OFF<span className="max-sm:sr-only"> · Enable Sound</span>
               </>
             )}
           </button>
@@ -545,7 +545,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
               setRefreshing(true);
               void fetchOrders();
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border/50 bg-surface px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-orange disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border/50 bg-surface px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-orange disabled:opacity-60 max-lg:min-h-11"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
             Refresh
@@ -555,7 +555,11 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
 
       {/* Filters bar */}
       <div className="space-y-3 rounded-2xl border border-border/40 bg-surface p-3.5">
-        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Order status filter">
+        <div
+          className="admin-scroll-x -mx-3.5 flex items-center gap-1.5 px-3.5 md:mx-0 md:flex-wrap md:overflow-visible md:p-0"
+          role="tablist"
+          aria-label="Order status filter"
+        >
           {STATUS_TABS.map((tab) => {
             const active = statusFilter === tab.key;
             const badge =
@@ -574,7 +578,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
                   setStatusFilter(tab.key);
                   setPage(1);
                 }}
-                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors max-lg:min-h-11 ${
                   active
                     ? "bg-primary text-primary-foreground"
                     : "bg-background/60 text-foreground/80 hover:bg-background"
@@ -595,8 +599,8 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[200px] flex-1">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
+          <div className="relative col-span-2 min-w-0 sm:min-w-[200px] sm:flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input
               type="search"
@@ -615,7 +619,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
               setDateFilter(e.target.value as AdminOrderDateFilter);
               setPage(1);
             }}
-            className="rounded-lg border border-border/50 bg-background px-3 py-2 text-xs text-foreground"
+            className="min-w-0 rounded-lg border border-border/50 bg-background px-3 py-2 text-xs text-foreground"
           >
             <option value="all">All Dates</option>
             <option value="today">Today (Sylhet)</option>
@@ -629,14 +633,14 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
               setUnalertedOnly((v) => !v);
               setPage(1);
             }}
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors max-lg:min-h-11 ${
               unalertedOnly
                 ? "border-orange bg-orange/20 text-foreground"
                 : "border-border/50 bg-background text-foreground/80 hover:border-orange"
             }`}
           >
             <AlertTriangle className="h-3.5 w-3.5 text-orange" />
-            Unalerted Telegram
+            Unalerted<span className="mobile:sr-only"> Telegram</span>
             {(data?.counts.unalerted ?? 0) > 0 && (
               <span className="rounded-full bg-orange px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
                 {data?.counts.unalerted}
@@ -742,11 +746,11 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
 
                 {/* Customer & Address */}
                 <div className="mt-3 grid gap-3 border-y border-border/25 py-3 sm:grid-cols-2">
-                  <div className="space-y-1 text-xs">
+                  <div className="min-w-0 space-y-1 text-xs break-words">
                     <p className="text-sm font-semibold text-foreground">{order.customerName}</p>
                     <a
                       href={`tel:${order.customerPhoneE164}`}
-                      className="inline-flex items-center gap-1.5 font-medium text-orange hover:underline"
+                      className="inline-flex items-center gap-1.5 font-medium text-orange hover:underline max-lg:min-h-11"
                     >
                       <Phone className="h-3.5 w-3.5" />
                       {order.customerPhoneDisplay}
@@ -766,7 +770,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
                   </div>
 
                   {/* Items & Totals */}
-                  <div className="space-y-1.5 text-xs">
+                  <div className="min-w-0 space-y-1.5 text-xs">
                     <ul className="space-y-1">
                       {order.items.map((item) => (
                         <li
@@ -809,14 +813,14 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
                 </div>
 
                 {/* One-tap Actions */}
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                  <div className="grid grid-cols-[1fr_auto] gap-2 sm:flex sm:flex-wrap sm:items-center">
                     {nextAction && (
                       <button
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleStatusTransition(order.id, nextAction.target)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+                        className="col-span-2 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 max-lg:min-h-11"
                       >
                         {nextAction.target === "rider_on_the_way" && <Truck className="h-3.5 w-3.5" />}
                         {isBusy ? "Updating..." : nextAction.label}
@@ -828,7 +832,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
                         type="button"
                         disabled={isBusy}
                         onClick={() => void handleTogglePayment(order)}
-                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                        className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-60 max-lg:min-h-11 ${
                           order.paidAt
                             ? "border-silver/50 bg-background text-foreground hover:border-orange"
                             : "border-orange/70 bg-orange/15 text-foreground hover:bg-orange/25"
@@ -848,7 +852,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
                           setCancelReason(CANCEL_PRESETS[0]);
                           setCancelError(null);
                         }}
-                        className="cursor-pointer rounded-lg border border-border/50 bg-background px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-orange hover:text-foreground disabled:opacity-60"
+                        className="cursor-pointer rounded-lg border border-border/50 bg-background px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-orange hover:text-foreground disabled:opacity-60 max-lg:min-h-11"
                       >
                         Cancel
                       </button>
@@ -858,7 +862,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
                   <button
                     type="button"
                     onClick={() => toggleExpanded(order.id)}
-                    className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground"
+                    className="inline-flex cursor-pointer items-center gap-1 self-center text-xs font-medium text-muted-foreground hover:text-foreground max-lg:min-h-11 sm:self-auto"
                   >
                     Audit Log ({order.events.length})
                     {isExpanded ? (
@@ -871,7 +875,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
 
                 {/* Expandable audit timeline */}
                 {isExpanded && (
-                  <div className="mt-3 rounded-xl border border-border/30 bg-background/80 p-3 text-xs">
+                  <div className="mt-3 rounded-xl border border-border/30 bg-background/80 p-3 text-xs break-words">
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                       <span>
                         Meta Purchase:{" "}
@@ -916,17 +920,17 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
 
       {/* Pagination */}
       {data && data.pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between rounded-xl border border-border/40 bg-surface px-4 py-2.5 text-xs">
+        <div className="flex flex-col gap-2.5 rounded-xl border border-border/40 bg-surface px-4 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between">
           <span className="text-muted-foreground">
             Page {data.pagination.page} of {data.pagination.totalPages} ({data.pagination.total}{" "}
             orders)
           </span>
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="cursor-pointer rounded-lg border border-border/50 px-3 py-1.5 font-medium text-foreground disabled:opacity-40"
+              className="cursor-pointer rounded-lg border border-border/50 px-3 py-1.5 font-medium text-foreground disabled:opacity-40 max-lg:min-h-11"
             >
               Prev
             </button>
@@ -934,7 +938,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
               type="button"
               disabled={page >= data.pagination.totalPages}
               onClick={() => setPage((p) => Math.min(data.pagination.totalPages, p + 1))}
-              className="cursor-pointer rounded-lg border border-border/50 px-3 py-1.5 font-medium text-foreground disabled:opacity-40"
+              className="cursor-pointer rounded-lg border border-border/50 px-3 py-1.5 font-medium text-foreground disabled:opacity-40 max-lg:min-h-11"
             >
               Next
             </button>
@@ -948,9 +952,9 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
           role="dialog"
           aria-modal="true"
           aria-labelledby="cancel-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-end justify-center overflow-y-auto bg-background/80 backdrop-blur-sm sm:items-center sm:p-4"
         >
-          <div className="w-full max-w-md rounded-2xl border border-border/60 bg-surface p-6">
+          <div className="max-h-dvh w-full max-w-md overflow-y-auto rounded-t-2xl border border-border/60 bg-surface p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:rounded-2xl sm:p-6">
             <h2 id="cancel-modal-title" className="text-lg font-semibold text-foreground">
               Cancel Order {cancelTarget.orderCode}?
             </h2>
@@ -964,7 +968,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
                   key={preset}
                   type="button"
                   onClick={() => setCancelReason(preset)}
-                  className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] transition-colors ${
+                  className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] transition-colors max-lg:py-2.5 ${
                     cancelReason === preset
                       ? "border-orange bg-orange/20 text-foreground"
                       : "border-border/50 bg-background text-muted-foreground hover:text-foreground"
@@ -997,14 +1001,14 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
               </p>
             )}
 
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:justify-end">
               <button
                 type="button"
                 onClick={() => {
                   setCancelTarget(null);
                   setCancelError(null);
                 }}
-                className="cursor-pointer rounded-lg border border-border/50 px-4 py-2 text-xs font-medium text-foreground"
+                className="cursor-pointer rounded-lg border border-border/50 px-4 py-2 text-xs font-medium text-foreground max-lg:min-h-11"
               >
                 Keep Order
               </button>
@@ -1026,7 +1030,7 @@ function AdminOrdersBoard({ onPendingCountChange }: { onPendingCountChange: (n: 
                     setCancelError(outcome.error ?? "Could not cancel order.");
                   }
                 }}
-                className="cursor-pointer rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-60"
+                className="cursor-pointer rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-60 max-lg:min-h-11"
               >
                 {busyOrderId === cancelTarget.id ? "Cancelling..." : "Confirm Cancel"}
               </button>

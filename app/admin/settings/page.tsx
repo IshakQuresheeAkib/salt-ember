@@ -287,11 +287,11 @@ function AdminSettingsView() {
               return (
                 <div
                   key={day}
-                  className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm"
+                  className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"
                 >
-                  <span className="w-28 font-medium text-foreground">{DAY_LABELS[day]}</span>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground sm:w-28">{DAY_LABELS[day]}</span>
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                    <label className="flex flex-col items-stretch gap-1 text-xs text-muted-foreground sm:inline-flex sm:flex-row sm:items-center sm:gap-1.5">
                       Open
                       <input
                         type="time"
@@ -299,10 +299,10 @@ function AdminSettingsView() {
                         disabled={isClosed}
                         value={win.open}
                         onChange={(e) => updateDay(day, { open: e.target.value })}
-                        className="rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs text-foreground disabled:opacity-40"
+                        className="w-full rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs text-foreground disabled:opacity-40 sm:w-auto"
                       />
                     </label>
-                    <label className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <label className="flex flex-col items-stretch gap-1 text-xs text-muted-foreground sm:inline-flex sm:flex-row sm:items-center sm:gap-1.5">
                       Close
                       <input
                         type="time"
@@ -310,10 +310,10 @@ function AdminSettingsView() {
                         disabled={isClosed}
                         value={win.close}
                         onChange={(e) => updateDay(day, { close: e.target.value })}
-                        className="rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs text-foreground disabled:opacity-40"
+                        className="w-full rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs text-foreground disabled:opacity-40 sm:w-auto"
                       />
                     </label>
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-foreground">
+                    <label className="col-span-2 inline-flex cursor-pointer items-center gap-1.5 text-xs text-foreground sm:col-span-1">
                       <input
                         type="checkbox"
                         checked={isClosed}

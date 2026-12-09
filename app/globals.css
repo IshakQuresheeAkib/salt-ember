@@ -282,6 +282,49 @@ body {
   );
 }
 
+/* Admin console: touch-sized form controls below desktop, and 16px text on
+   phones so iOS Safari does not zoom the page when a field gains focus.
+   Unlayered on purpose: it must beat the per-field Tailwind text sizes. */
+@media (max-width: 1023px) {
+  .admin-root
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="file"]),
+      select,
+      textarea
+    ) {
+    min-height: 44px;
+  }
+  .admin-root :is(input[type="checkbox"], input[type="radio"]) {
+    width: 1.125rem;
+    height: 1.125rem;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 767px) {
+  .admin-root
+    :is(
+      input:not([type="checkbox"], [type="radio"], [type="file"]),
+      select,
+      textarea
+    ) {
+    font-size: 16px;
+  }
+  /* Horizontally scrolling chip/tab rows: no scrollbar, soft fade on the clipped edge. */
+  .admin-scroll-x {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 14px), transparent);
+  }
+  .admin-scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+  /* The scroller clips outside outlines, so draw focus rings inward. */
+  .admin-scroll-x :focus-visible {
+    outline-offset: -2px;
+  }
+}
+
 @media (max-width: 800px) {
   .hero-dish-stage {
     top: calc(100vw - 38%);
